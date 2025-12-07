@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="admin-container">
+    <div class="admin-header">
+        <h2><i class="fas fa-exclamation-triangle"></i> Cleaner Reports</h2>
+        <p>Review and manage reported cleaners</p>
+    </div>
+
+    {% if reports %}
+        <div class="reports-grid">
+            {% for report in reports %}
+            <div class="report-card">
+                <div class="report-header">
+                    <h3>Report #{{ report.id }}</h3>
+                    <span class="report-date">{{ report.date_reported.strftime('%b %d, %Y') }}</span>
+                </div>
+                
+                <div class="report-content">
+                    <div class="report-section">
+                        <h4>Reporter</h4>
+                        <p><a href="{{ url_for('user_profile', user_id=report.reporter.id) }}">{{ report.reporter.full_name }}</a></p>
+                    </div>
+                    
+                    <div class="report-section">
+                        <h4>Reported Cleaner</h4>
+                        <p><a href="{{ url_for('user_profile', user_id=report.reported_cleaner.id) }}">{{ report.reported_cleaner.full_name }}</a></p>
+                    </div>
+                    
+                    <div class="report-section">
+                        <h4>Job Title</h4>
+                        <p>{{ report.application.job.title }}</p>
+                    </div>
+                    
+                    <div class="report-section">
+                        <h4>Reason</h4>
+                        <p>{{ report.reason }}</p>
+                    </div>
+                </div>
+                
+                <div class="report-actions">
+                    <button onclick="blacklistUser({{ report.reported_cleaner.id }})" class="btn-blacklist">
+                        <i class="fas fa-ban"></i> Blacklist
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-reports">
+            <div class="no-reports-icon"><i class="fas fa-shield-alt"></i></div>
+            <h3>No pending reports</h3>
+            <p>All cleaners are behaving well!</p>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.admin-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+.admin-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding: 2rem;
+    background: linear-gradient(135deg, #dc3545 0%, #e74c3c 50%, #f39c12 100%);
+    color: white;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(220, 53, 69, 0.3);
+}
+
+.admin-header h2 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem 0;
+}
+
+.admin-header p {
+    font-size: 1.1rem;
+    margin: 0;
+    opacity: 0.9;
+}
+
+.reports-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    gap: 2rem;
+}
+
+.report-card {
+    background: white;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border-left: 4px solid #dc3545;
+    transition: all 0.3s ease;
+}
+
+.report-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(220, 53, 69, 0.2);
+}
+
+.report-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #f1f3f4;
+}
+
+.report-header h3 {
+    margin: 0;
+    color: #2c3e50;
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+
+.report-date {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.report-content {
+    margin-bottom: 1.5rem;
+}
+
+.report-section {
+    margin-bottom: 1rem;
+}
+
+.report-section h4 {
+    margin: 0 0 0.5rem 0;
+    color: #dc3545;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.report-section p {
+    margin: 0;
+    color: #495057;
+    line-height: 1.5;
+}
+
+.report-section a {
+    color: #8e44ad;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.report-section a:hover {
+    text-decoration: underline;
+}
+
+.report-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.btn-message {
+    background: linear-gradient(135deg, #8e44ad, #9b59b6);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-blacklist {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-blacklist:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
+}
+
+.no-reports {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #6c757d;
+}
+
+.no-reports-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    color: #28a745;
+}
+
+.no-reports h3 {
+    margin: 0 0 1rem 0;
+    color: #2c3e50;
+    font-size: 1.5rem;
+}
+
+.no-reports p {
+    margin: 0;
+    font-size: 1rem;
+}
+
+@media (max-width: 768px) {
+    .reports-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .admin-header {
+        padding: 1.5rem;
+    }
+    
+    .admin-header h2 {
+        font-size: 2rem;
+    }
+    
+    .report-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+}
+</style>
+
+<script>
+async function blacklistUser(userId) {
+    const confirmed = await modernConfirm('Are you sure you want to blacklist this user due to the report?', 'Blacklist User', 'warning');
+    if (confirmed) {
+        fetch(`/admin/blacklist_reported/${userId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            modernAlert(data.message, data.success ? 'User Blacklisted' : 'Error', data.success ? 'success' : 'error');
+            if (data.success) {
+                location.reload();
+            }
+        });
+    }
+}
+</script>
+{% endblock %}

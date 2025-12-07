@@ -1,0 +1,987 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="dashboard-header">
+    <h2><i class="fas fa-briefcase"></i> Job Listings</h2>
+    <div class="job-counter">
+        <span class="counter-text">{{ job_count }} job{{ 's' if job_count != 1 else '' }} available</span>
+    </div>
+    <div class="filters-container">
+        <form method="GET" action="{{ url_for('dashboard') }}" class="filters-form">
+            <div class="municipality-filter">
+                <select name="municipality" class="municipality-select">
+                    <option value="">All Municipalities</option>
+                </select>
+            </div>
+            <div class="search-container">
+                <input type="text" name="search" placeholder="Search jobs..." value="{{ search or '' }}" class="search-input">
+                <button type="submit" class="search-btn"><i class="fas fa-search"></i></button>
+            </div>
+            <input type="hidden" name="municipality" value="{{ municipality or '' }}">
+        </form>
+    </div>
+    <a href="{{ url_for('post_job') }}" class="btn-post-job">
+        <i class="fas fa-plus"></i>
+    </a>
+</div>
+
+<div class="jobs-feed">
+    {% if jobs %}
+        {% for job in jobs %}
+        <div class="job-post">
+            <!-- Job Header -->
+            <div class="job-header">
+                <div class="employer-info">
+                    <a href="{{ url_for('user_profile', user_id=job.user.id) }}" class="employer-avatar">
+                        <img src="{% if job.user.profile_photo %}{{ url_for('static', filename='uploads/photos/' ~ job.user.profile_photo) }}{% else %}https://via.placeholder.com/50/27ae60/ffffff?text={{ job.user.full_name[0] }}{% endif %}" 
+                             alt="Employer" class="avatar">
+                    </a>
+                    <div class="employer-details">
+                        <a href="{{ url_for('user_profile', user_id=job.user.id) }}" class="employer-name-link">
+                            <h4 class="employer-name">{{ job.user.full_name }}</h4>
+                        </a>
+                        <p class="post-time">{{ job.date_posted.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                    </div>
+                </div>
+                <div class="job-salary">
+                    <span class="salary-amount">₱{{ job.salary_per_hour }}/hr</span>
+                </div>
+            </div>
+
+            <!-- Job Content -->
+            <div class="job-content">
+                <h3 class="job-title">{{ job.title }}</h3>
+                <p class="job-description">{{ job.description }}</p>
+                
+                {% if job.location_photo %}
+                <div class="location-photo">
+                    <img src="{{ url_for('static', filename='uploads/locations/' + job.location_photo) }}" alt="Location Photo" class="location-image">
+                </div>
+                {% endif %}
+                
+                <div class="job-details">
+                    <div class="detail-item">
+                        <span class="detail-icon"><i class="fas fa-map-marker-alt"></i></span>
+                        <span class="detail-text">
+                            {{ job.house_number }} {{ job.street }}{% if job.subdivision %}, {{ job.subdivision }}{% endif %}, {{ job.barangay }}, {{ job.municipality }}, Laguna
+                        </span>
+                    </div>
+                    
+                    {% if job.contact_person %}
+                    <div class="detail-item">
+                        <span class="detail-icon"><i class="fas fa-user"></i></span>
+                        <span class="detail-text">Contact: {{ job.contact_person }}</span>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="detail-item">
+                        <span class="detail-icon"><i class="fas fa-credit-card"></i></span>
+                        <span class="detail-text">Payment: {{ job.payment_method }}</span>
+                    </div>
+                    {% if job.google_maps_link %}
+                    <div class="detail-item">
+                        <span class="detail-icon"><i class="fas fa-map-marked-alt"></i></span>
+                        <a href="{{ job.google_maps_link }}" target="_blank" class="maps-link">View on Google Maps</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Job Actions -->
+            <div class="job-actions">
+                <div class="action-buttons">
+                    {% if current_user.id == job.user_id %}
+                        <!-- Owner Actions -->
+                        <button class="btn-details" onclick="toggleDetails({{ job.id }})" id="details-btn-{{ job.id }}">
+                            <i class="fas fa-info-circle"></i> View Details
+                        </button>
+                        <a href="{{ url_for('edit_job', job_id=job.id) }}" class="btn-action btn-edit">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <button class="btn-action btn-delete" onclick="deleteJob({{ job.id }})">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    {% elif current_user.role == 'cleaner' %}
+                        <!-- Cleaner Apply Button -->
+                        {% if job.has_applied %}
+                            <button class="btn-apply btn-applied" disabled>
+                                <i class="fas fa-check"></i> Applied
+                            </button>
+                        {% else %}
+                            <button class="btn-apply" onclick="applyForJob({{ job.id }})" id="apply-btn-{{ job.id }}">
+                                <i class="fas fa-paper-plane"></i> Apply
+                            </button>
+                        {% endif %}
+                        <button class="btn-details" onclick="toggleDetails({{ job.id }})" id="details-btn-{{ job.id }}">
+                            <i class="fas fa-info-circle"></i> View Details
+                        </button>
+                    {% else %}
+                        <!-- Non-cleaner users -->
+                        <button class="btn-details" onclick="toggleDetails({{ job.id }})" id="details-btn-{{ job.id }}">
+                            <i class="fas fa-info-circle"></i> View Details
+                        </button>
+                    {% endif %}
+                </div>
+                
+                <div class="job-stats">
+                    <span class="stat-item" id="applications-{{ job.id }}"><i class="fas fa-users"></i> {{ job.applications|length }} application{{ 's' if job.applications|length != 1 else '' }}</span>
+                </div>
+            </div>
+            
+            <div class="job-details-expanded" id="details-{{ job.id }}" style="display: none;">
+                <div class="details-section">
+                    <h4><i class="fas fa-info-circle"></i> Complete Job Information</h4>
+                    <div class="details-grid">
+                        <div class="detail-row">
+                            <span class="detail-label">Full Description:</span>
+                            <span class="detail-value">{{ job.description }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Complete Address:</span>
+                            <span class="detail-value">{{ job.house_number }} {{ job.street }}{% if job.subdivision %}, {{ job.subdivision }}{% endif %}, {{ job.barangay }}, {{ job.municipality }}, Laguna</span>
+                        </div>
+                        {% if job.google_maps_link %}
+                        <div class="detail-row">
+                            <span class="detail-label">Google Maps:</span>
+                            <span class="detail-value"><a href="{{ job.google_maps_link }}" target="_blank" class="maps-link"><i class="fas fa-map-marked-alt"></i> View on Google Maps</a></span>
+                        </div>
+                        {% endif %}
+                        {% if job.duration_days or job.duration_hours %}
+                        <div class="detail-row">
+                            <span class="detail-label">Duration:</span>
+                            <span class="detail-value">
+                                {% if job.duration_days %}{{ job.duration_days }} days{% endif %}
+                                {% if job.duration_days and job.duration_hours %} and {% endif %}
+                                {% if job.duration_hours %}{{ job.duration_hours }} hours{% endif %}
+                            </span>
+                        </div>
+                        {% endif %}
+                        <div class="detail-row">
+                            <span class="detail-label">Posted Date:</span>
+                            <span class="detail-value">{{ job.date_posted.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon"><i class="fas fa-search"></i></div>
+            {% if search or municipality %}
+                <h3>No item found.</h3>
+                <p>No jobs match your search criteria. Try different keywords or clear your filters.</p>
+            {% else %}
+                <h3>No job listings yet</h3>
+                <p>Be the first to post a cleaning job and connect with professional cleaners!</p>
+                <a href="{{ url_for('post_job') }}" class="btn-post-first">Post Your First Job</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<style>
+* {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    letter-spacing: -0.01em;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding: 0 1rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.job-counter {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: -0.01em;
+}
+
+.filters-container {
+    flex: 1;
+    max-width: 600px;
+}
+
+.filters-form {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.search-container {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: white;
+    border: 2px solid #e9ecef;
+    border-radius: 20px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.search-container:focus-within {
+    border-color: #27ae60;
+    box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.1);
+}
+
+.municipality-filter {
+    min-width: 150px;
+}
+
+.search-input {
+    flex: 1;
+    padding: 0.8rem 1.2rem;
+    border: none;
+    outline: none;
+    font-size: 1rem;
+    background: transparent;
+}
+
+.municipality-select {
+    padding: 0.8rem 1.2rem;
+    border: 2px solid #e9ecef;
+    border-radius: 20px;
+    font-size: 1rem;
+    outline: none;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.municipality-select:focus {
+    border-color: #27ae60;
+    box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.1);
+}
+
+.search-btn {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    color: white;
+    border: none;
+    padding: 0.8rem 1rem;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    border-radius: 0;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.search-btn:hover {
+    background: linear-gradient(135deg, #2ecc71, #27ae60);
+}
+
+.dashboard-header h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0;
+    letter-spacing: -0.02em;
+}
+
+.btn-post-job {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    color: white;
+    padding: 0.8rem 1.5rem;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+    letter-spacing: -0.01em;
+}
+
+.btn-post-job:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+}
+
+.jobs-feed {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+.job-post {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    border: 1px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.job-post:hover {
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    transform: translateY(-1px);
+}
+
+.job-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    border-bottom: 1px solid #f1f3f4;
+}
+
+.employer-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.employer-avatar {
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.employer-avatar:hover {
+    transform: scale(1.05);
+}
+
+.employer-avatar .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #27ae60;
+    transition: all 0.3s ease;
+}
+
+.employer-avatar:hover .avatar {
+    border-color: #2ecc71;
+    box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+}
+
+.employer-name-link {
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.employer-name-link:hover {
+    transform: translateX(2px);
+}
+
+.employer-name {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin: 0;
+    transition: all 0.3s ease;
+    letter-spacing: -0.01em;
+}
+
+.employer-name-link:hover .employer-name {
+    color: #27ae60;
+}
+
+.post-time {
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin: 0.2rem 0 0 0;
+}
+
+.job-salary {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    color: white;
+    padding: 0.4rem 0.8rem;
+    border-radius: 16px;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+}
+
+.job-content {
+    padding: 1rem;
+}
+
+.job-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 0.8rem 0;
+    letter-spacing: -0.02em;
+}
+
+.job-description {
+    color: #475569;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+    letter-spacing: -0.01em;
+}
+
+.location-photo {
+    margin-bottom: 1.5rem;
+}
+
+.location-image {
+    width: 100%;
+    max-height: 300px;
+    object-fit: cover;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.location-image:hover {
+    transform: scale(1.02);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+
+.job-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.detail-icon {
+    font-size: 1.1rem;
+    width: 20px;
+}
+
+.detail-text {
+    color: #64748b;
+    font-size: 0.95rem;
+    letter-spacing: -0.01em;
+}
+
+.job-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.8rem 1rem;
+    background: #f8f9fa;
+    border-top: 1px solid #e9ecef;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-action {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-edit {
+    background: #f39c12;
+    color: white;
+}
+
+.btn-edit:hover {
+    background: #e67e22;
+    transform: translateY(-1px);
+}
+
+.btn-delete {
+    background: #e74c3c;
+    color: white;
+}
+
+.btn-delete:hover {
+    background: #c0392b;
+    transform: translateY(-1px);
+}
+
+.btn-apply {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: white;
+    padding: 0.8rem 2rem;
+    border: none;
+    border-radius: 25px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+}
+
+.btn-apply:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+}
+
+.btn-applied {
+    background: #6c757d !important;
+    cursor: not-allowed !important;
+}
+
+.btn-applied:hover {
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+.job-stats {
+    display: flex;
+    gap: 1rem;
+}
+
+.stat-item {
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.empty-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+    font-size: 1.5rem;
+    color: #1e293b;
+    margin-bottom: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.empty-state p {
+    color: #64748b;
+    margin-bottom: 2rem;
+    font-size: 1.1rem;
+    letter-spacing: -0.01em;
+}
+
+.maps-link {
+    color: #27ae60;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.maps-link:hover {
+    color: #2ecc71;
+    text-decoration: underline;
+}
+
+.btn-details {
+    background: #f8f9fa;
+    color: #6c757d;
+    border: 2px solid #e9ecef;
+    padding: 0.8rem 1.5rem;
+    border-radius: 25px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-details:hover {
+    background: #e9ecef;
+    color: #495057;
+    transform: translateY(-1px);
+}
+
+.job-details-expanded {
+    margin-top: 1.5rem;
+    padding: 1.5rem;
+    background: #f8f9fa;
+    border-radius: 12px;
+    border-top: 3px solid #27ae60;
+}
+
+.details-section h4 {
+    margin: 0 0 1rem 0;
+    color: #27ae60;
+    font-size: 1.1rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.details-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.detail-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.detail-label {
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 0.9rem;
+}
+
+.detail-value {
+    color: #495057;
+    line-height: 1.5;
+}
+
+
+
+.btn-post-first {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    color: white;
+    padding: 1rem 2rem;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+    letter-spacing: -0.01em;
+}
+
+.btn-post-first:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+}
+
+.job-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.job-modal {
+    background: white;
+    border-radius: 16px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 1px solid #e9ecef;
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: white;
+    border-radius: 16px 16px 0 0;
+}
+
+.modal-header h3 {
+    margin: 0;
+    font-size: 1.3rem;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.close-btn:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+.modal-content {
+    padding: 1.5rem;
+}
+
+.modal-content h4 {
+    margin: 0 0 1rem 0;
+    color: #2c3e50;
+    font-size: 1.2rem;
+}
+
+.modal-content p {
+    margin: 0.5rem 0;
+    color: #495057;
+    line-height: 1.5;
+}
+
+.modal-footer {
+    padding: 1.5rem;
+    border-top: 1px solid #e9ecef;
+    text-align: center;
+}
+
+.modal-footer p {
+    margin: 0 0 1rem 0;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.btn-confirm {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    color: white;
+    padding: 0.8rem 2rem;
+    border: none;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 0 0.5rem;
+    transition: all 0.3s ease;
+    letter-spacing: -0.01em;
+}
+
+.btn-confirm:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+}
+
+.btn-cancel {
+    background: #6c757d;
+    color: white;
+    padding: 0.8rem 2rem;
+    border: none;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 0 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.btn-cancel:hover {
+    background: #5a6268;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .dashboard-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .filters-form {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .search-container, .municipality-filter {
+        width: 100%;
+    }
+    
+    .job-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .job-actions {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: stretch;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .btn-apply, .btn-details {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .action-buttons {
+        justify-content: center;
+    }
+    
+    .job-stats {
+        justify-content: center;
+    }
+    
+    .job-modal {
+        width: 95%;
+        margin: 1rem;
+    }
+    
+    .modal-footer {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .btn-confirm, .btn-cancel {
+        width: 100%;
+        margin: 0.25rem 0;
+    }
+}
+</style>
+
+<script>
+function applyForJob(jobId) {
+    fetch(`/get_job_details/${jobId}`)
+        .then(response => response.json())
+        .then(job => {
+            showJobApplicationModal(job);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error loading job details');
+        });
+}
+
+function showJobApplicationModal(job) {
+    const modal = document.createElement('div');
+    modal.className = 'job-modal-overlay';
+    modal.innerHTML = `
+        <div class="job-modal">
+            <div class="modal-header">
+                <h3>Apply for Job</h3>
+                <button onclick="closeModal()" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-content">
+                <h4>${job.title}</h4>
+                <p><strong>Description:</strong> ${job.description}</p>
+                <p><strong>Location:</strong> ${job.house_number} ${job.street}${job.subdivision ? ', ' + job.subdivision : ''}, ${job.barangay}, ${job.municipality}, Laguna</p>
+                <p><strong>Salary:</strong> ₱${job.salary_per_hour}/hr</p>
+                <p><strong>Payment:</strong> ${job.payment_method}</p>
+                ${job.contact_person ? `<p><strong>Contact:</strong> ${job.contact_person}</p>` : ''}
+                <p><strong>Posted:</strong> ${new Date(job.date_posted).toLocaleDateString()}</p>
+            </div>
+            <div class="modal-footer">
+                <p>Do you want to apply for this job?</p>
+                <button onclick="submitApplication(${job.id})" class="btn-confirm">Yes, Apply</button>
+                <button onclick="closeModal()" class="btn-cancel">Cancel</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+}
+
+function submitApplication(jobId) {
+    fetch(`/apply_job/${jobId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Application submitted successfully!');
+            closeModal();
+            // Update application counter
+            const counter = document.getElementById(`applications-${jobId}`);
+            if (counter) {
+                const currentCount = parseInt(counter.textContent.match(/\d+/)[0]) + 1;
+                counter.innerHTML = `<i class="fas fa-users"></i> ${currentCount} application${currentCount !== 1 ? 's' : ''}`;
+            }
+            // Disable apply button
+            const applyBtn = document.getElementById(`apply-btn-${jobId}`);
+            if (applyBtn) {
+                applyBtn.disabled = true;
+                applyBtn.className = 'btn-apply btn-applied';
+                applyBtn.innerHTML = '<i class="fas fa-check"></i> Applied';
+                applyBtn.onclick = null;
+            }
+        } else {
+            alert(data.message || 'Error submitting application');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error submitting application');
+    });
+}
+
+function closeModal() {
+    const modal = document.querySelector('.job-modal-overlay');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function toggleDetails(jobId) {
+    const details = document.getElementById(`details-${jobId}`);
+    const button = document.getElementById(`details-btn-${jobId}`);
+    
+    if (details.style.display === 'none') {
+        details.style.display = 'block';
+        button.innerHTML = '<i class="fas fa-eye-slash"></i> Hide Details';
+    } else {
+        details.style.display = 'none';
+        button.innerHTML = '<i class="fas fa-info-circle"></i> View Details';
+    }
+}
+
+function deleteJob(jobId) {
+    if (confirm('Are you sure you want to delete this job posting?')) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/delete_job/' + jobId;
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+// Populate municipality dropdown
+document.addEventListener('DOMContentLoaded', function() {
+    const municipalities = [
+        "Alaminos", "Bay", "Biñan", "Cabuyao", "Calamba", "Calauan", "Cavinti", "Famy", "Kalayaan", "Liliw", "Los Baños", "Luisiana", "Lumban", "Mabitac", "Magdalena", "Majayjay", "Nagcarlan", "Paete", "Pagsanjan", "Pakil", "Pangil", "Pila", "Rizal", "San Pablo", "San Pedro", "Santa Cruz", "Santa Maria", "Santa Rosa", "Siniloan", "Victoria"
+    ];
+    
+    const select = document.querySelector('.municipality-select');
+    const currentMunicipality = '{{ municipality or "" }}';
+    
+    municipalities.forEach(municipality => {
+        const option = document.createElement('option');
+        option.value = municipality;
+        option.textContent = municipality;
+        if (municipality === currentMunicipality) {
+            option.selected = true;
+        }
+        select.appendChild(option);
+    });
+    
+    // Auto-submit form when municipality filter changes
+    select.addEventListener('change', function() {
+        this.form.submit();
+    });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,811 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="tasks-container">
+    <div class="tasks-header">
+        <h2><i class="fas fa-tasks"></i> Cleaner Tasks</h2>
+        <p>Welcome, {{ current_user.full_name }}! Here are your available cleaning tasks.</p>
+    </div>
+
+    <div class="filter-container">
+        <label for="taskFilter">Filter Tasks:</label>
+        <select id="taskFilter" onchange="filterTasks()">
+            <option value="all">All Tasks</option>
+            <option value="pending">Pending</option>
+            <option value="active">Active</option>
+            <option value="postponed">Postponed</option>
+            <option value="completed">Completed</option>
+            <option value="declined">Declined</option>
+            <option value="deleted">Deleted</option>
+        </select>
+    </div>
+
+    <div class="tasks-content">
+        <!-- Pending Approval Section -->
+        <div class="tasks-section" data-filter="pending">
+            <h3 class="section-title"><i class="fas fa-clock"></i> Pending Approval</h3>
+            {% if pending_applications %}
+                <div class="tasks-grid">
+                    {% for application in pending_applications %}
+                    <div class="task-card pending">
+                        <div class="task-header">
+                            <h4>{{ application.job.title }}</h4>
+                            <span class="status-badge pending">Pending</span>
+                        </div>
+                        <div class="task-content">
+                            <p class="task-description">{{ application.job.description[:100] }}{% if application.job.description|length > 100 %}...{% endif %}</p>
+                            {% if application.job.location_photo %}
+                            <div class="location-photo">
+                                <img src="{{ url_for('static', filename='uploads/locations/' + application.job.location_photo) }}" alt="Location Photo" class="location-image">
+                            </div>
+                            {% endif %}
+                            <div class="task-details">
+                                <div class="detail-item">
+                                    <span class="detail-icon"><i class="fas fa-map-marker-alt"></i></span>
+                                    <span>{{ application.job.barangay }}, {{ application.job.municipality }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-icon"><i class="fas fa-money-bill"></i></span>
+                                    <span>₱{{ application.job.salary_per_hour }}/hr</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-icon"><i class="fas fa-calendar"></i></span>
+                                    <span>Applied: {{ application.date_applied.strftime('%b %d, %Y') }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="task-actions">
+                            <button onclick="acceptTask({{ application.id }})" class="btn-accept">Accept</button>
+                            <button onclick="declineTask({{ application.id }})" class="btn-decline">Decline</button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-section">
+                    <p>No pending applications</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Active Tasks Section -->
+        <div class="tasks-section" data-filter="active">
+            <h3 class="section-title"><i class="fas fa-play"></i> Active Tasks</h3>
+            {% if active_applications %}
+                <div class="tasks-grid">
+                    {% for application in active_applications %}
+                    <div class="task-card active">
+                        <div class="task-header">
+                            <h4>{{ application.job.title }}</h4>
+                            <span class="status-badge active">Active</span>
+                        </div>
+                        <div class="task-content">
+                            <p class="task-description">{{ application.job.description[:100] }}{% if application.job.description|length > 100 %}...{% endif %}</p>
+                            {% if application.job.location_photo %}
+                            <div class="location-photo">
+                                <img src="{{ url_for('static', filename='uploads/locations/' + application.job.location_photo) }}" alt="Location Photo" class="location-image">
+                            </div>
+                            {% endif %}
+                            <div class="task-details">
+                                <div class="detail-item">
+                                    <span class="detail-icon"><i class="fas fa-map-marker-alt"></i></span>
+                                    <span>{{ application.job.barangay }}, {{ application.job.municipality }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-icon"><i class="fas fa-money-bill"></i></span>
+                                    <span>₱{{ application.job.salary_per_hour }}/hr</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="task-actions">
+                            <button onclick="declineTask({{ application.id }})" class="btn-decline">Task Declined</button>
+                            <button onclick="postponeTask({{ application.id }})" class="btn-postpone">Task Postponed</button>
+                            <button onclick="completeTask({{ application.id }})" class="btn-complete">Task Completed</button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-section">
+                    <p>No active tasks</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Completed Tasks Section -->
+        <div class="tasks-section" data-filter="completed">
+            <h3 class="section-title"><i class="fas fa-check-circle"></i> Completed Tasks</h3>
+            {% if completed_applications %}
+                <div class="tasks-grid">
+                    {% for application in completed_applications %}
+                    <div class="task-card completed">
+                        <div class="task-header">
+                            <h4>{{ application.job.title }}</h4>
+                            <span class="status-badge completed">Completed</span>
+                        </div>
+                        <div class="task-content">
+                            <p class="task-description">{{ application.job.description[:100] }}{% if application.job.description|length > 100 %}...{% endif %}</p>
+                            {% if application.job.location_photo %}
+                            <div class="location-photo">
+                                <img src="{{ url_for('static', filename='uploads/locations/' + application.job.location_photo) }}" alt="Location Photo" class="location-image">
+                            </div>
+                            {% endif %}
+                            <div class="task-details">
+                                <div class="detail-item">
+                                    <span class="detail-icon"><i class="fas fa-map-marker-alt"></i></span>
+                                    <span>{{ application.job.barangay }}, {{ application.job.municipality }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-icon"><i class="fas fa-money-bill"></i></span>
+                                    <span>₱{{ application.job.salary_per_hour }}/hr</span>
+                                </div>
+                                {% if application.rating %}
+                                <div class="detail-item">
+                                    <span class="detail-icon"><i class="fas fa-star"></i></span>
+                                    <span>Rating: {{ application.rating }}/5 ⭐</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-section">
+                    <p>No completed tasks</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Postponed Tasks Section -->
+        <div class="tasks-section" data-filter="postponed">
+            <h3 class="section-title"><i class="fas fa-pause"></i> Postponed Tasks</h3>
+            {% if postponed_applications %}
+                <div class="tasks-grid">
+                    {% for application in postponed_applications %}
+                    <div class="task-card postponed">
+                        <div class="task-header">
+                            <h4>{{ application.job.title }}</h4>
+                            <span class="status-badge postponed">Postponed</span>
+                        </div>
+                        <div class="task-content">
+                            <p class="task-description">{{ application.job.description[:100] }}{% if application.job.description|length > 100 %}...{% endif %}</p>
+                            {% if application.job.location_photo %}
+                            <div class="location-photo">
+                                <img src="{{ url_for('static', filename='uploads/locations/' + application.job.location_photo) }}" alt="Location Photo" class="location-image">
+                            </div>
+                            {% endif %}
+                            <div class="task-details">
+                                <div class="detail-item">
+                                    <span class="detail-icon"><i class="fas fa-map-marker-alt"></i></span>
+                                    <span>{{ application.job.barangay }}, {{ application.job.municipality }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-icon"><i class="fas fa-money-bill"></i></span>
+                                    <span>₱{{ application.job.salary_per_hour }}/hr</span>
+                                </div>
+                                {% if application.postponed_until %}
+                                <div class="detail-item countdown-item">
+                                    <span class="detail-icon"><i class="fas fa-clock"></i></span>
+                                    <span class="countdown" data-target="{{ application.postponed_until.isoformat() }}">Calculating...</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-section">
+                    <p>No postponed tasks</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Declined Tasks Section -->
+        <div class="tasks-section" data-filter="declined">
+            <h3 class="section-title"><i class="fas fa-times"></i> Declined Tasks</h3>
+            {% if declined_applications %}
+                <div class="tasks-grid">
+                    {% for application in declined_applications %}
+                    <div class="task-card declined">
+                        <div class="task-header">
+                            <h4>{{ application.job.title }}</h4>
+                            <span class="status-badge declined">Declined</span>
+                        </div>
+                        <div class="task-content">
+                            <p class="task-description">{{ application.job.description[:100] }}{% if application.job.description|length > 100 %}...{% endif %}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-section">
+                    <p>No declined tasks</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Deleted Tasks Section -->
+        <div class="tasks-section" data-filter="deleted">
+            <h3 class="section-title"><i class="fas fa-trash"></i> Deleted Jobs</h3>
+            {% if deleted_applications %}
+                <div class="tasks-grid">
+                    {% for application in deleted_applications %}
+                    <div class="task-card deleted">
+                        <div class="task-header">
+                            <h4>{{ application.job.title }}</h4>
+                            <span class="status-badge deleted">Deleted</span>
+                        </div>
+                        <div class="task-content">
+                            <p class="task-description">{{ application.job.description[:100] }}{% if application.job.description|length > 100 %}...{% endif %}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-section">
+                    <p>No deleted jobs</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+* {
+    font-family: 'Poppins', sans-serif;
+}
+
+.tasks-container {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.tasks-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding: 2rem;
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    color: white;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(52, 152, 219, 0.3);
+}
+
+.tasks-header h2 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem 0;
+}
+
+.tasks-header p {
+    font-size: 1.1rem;
+    margin: 0;
+    opacity: 0.9;
+}
+
+.filter-container {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.filter-container label {
+    font-weight: 600;
+    margin-right: 1rem;
+    color: #2c3e50;
+}
+
+.filter-container select {
+    padding: 0.5rem 1rem;
+    border: 2px solid #3498db;
+    border-radius: 8px;
+    background: white;
+    color: #2c3e50;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.tasks-content {
+    display: grid;
+    gap: 2rem;
+}
+
+.tasks-section {
+    margin-bottom: 2rem;
+}
+
+.section-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #3498db;
+}
+
+.tasks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+}
+
+.task-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    border-left: 4px solid #3498db;
+    transition: all 0.3s ease;
+}
+
+.task-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+}
+
+.task-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.task-header h4 {
+    margin: 0;
+    color: #2c3e50;
+    font-size: 1.1rem;
+}
+
+.status-badge {
+    padding: 0.3rem 0.8rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.status-badge.pending {
+    background: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+}
+
+.status-badge.active {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.status-badge.completed {
+    background: #d1ecf1;
+    color: #0c5460;
+    border: 1px solid #bee5eb;
+}
+
+.status-badge.declined {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.status-badge.postponed {
+    background: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+}
+
+.status-badge.deleted {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.countdown {
+    font-weight: 600;
+    color: #f39c12;
+}
+
+.countdown-item {
+    background: rgba(243, 156, 18, 0.1);
+    padding: 0.3rem 0.5rem;
+    border-radius: 6px;
+    border-left: 3px solid #f39c12;
+}
+
+.task-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #f1f3f4;
+    flex-wrap: wrap;
+}
+
+.btn-accept {
+    background: #27ae60;
+    color: white;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-decline {
+    background: #e74c3c;
+    color: white;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-postpone {
+    background: #f39c12;
+    color: white;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-complete {
+    background: #27ae60;
+    color: white;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-accept:hover, .btn-decline:hover, .btn-postpone:hover, .btn-complete:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.task-description {
+    color: #495057;
+    margin-bottom: 1rem;
+    line-height: 1.5;
+}
+
+.task-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: #6c757d;
+}
+
+.detail-icon {
+    width: 16px;
+}
+
+.location-photo {
+    margin-bottom: 1rem;
+}
+
+.location-image {
+    width: 100%;
+    max-height: 200px;
+    object-fit: cover;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.location-image:hover {
+    transform: scale(1.02);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+}
+
+.empty-section {
+    text-align: center;
+    padding: 2rem;
+    background: white;
+    border-radius: 12px;
+    color: #6c757d;
+    font-style: italic;
+}
+
+.postpone-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.postpone-modal {
+    background: white;
+    padding: 2rem;
+    border-radius: 16px;
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+}
+
+.postpone-modal h3 {
+    margin: 0 0 1rem 0;
+    color: #2c3e50;
+}
+
+.postpone-modal input {
+    width: 100%;
+    padding: 0.8rem;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    margin: 1rem 0;
+    font-size: 1rem;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 1rem;
+}
+
+.btn-confirm {
+    background: #27ae60;
+    color: white;
+    padding: 0.8rem 1.5rem;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-cancel {
+    background: #6c757d;
+    color: white;
+    padding: 0.8rem 1.5rem;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .tasks-container {
+        margin: 1rem;
+        padding: 0;
+    }
+    
+    .tasks-header {
+        padding: 1.5rem;
+    }
+    
+    .tasks-header h2 {
+        font-size: 2rem;
+    }
+    
+    .tasks-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .task-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    
+    .task-actions {
+        flex-direction: column;
+    }
+}
+
+.notifications-section {
+    margin-bottom: 2rem;
+}
+
+.notification-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1rem 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    border-left: 4px solid #3498db;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.3s ease;
+}
+
+.notification-card:hover {
+    transform: translateX(4px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.notification-card.unread {
+    background: #e8f4fd;
+    border-left-color: #2980b9;
+}
+
+.notification-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.notification-content {
+    flex: 1;
+}
+
+.notification-content p {
+    margin: 0 0 0.3rem 0;
+    color: #2c3e50;
+    font-weight: 500;
+}
+
+.notification-time {
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+</style>
+
+<script>
+function acceptTask(applicationId) {
+    if (confirm('Accept this task?')) {
+        fetch(`/accept_task/${applicationId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert(data.message);
+            }
+        });
+    }
+}
+
+function declineTask(applicationId) {
+    if (confirm('Are you sure you want to decline this task?')) {
+        fetch(`/decline_task/${applicationId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert(data.message);
+            }
+        });
+    }
+}
+
+function postponeTask(applicationId) {
+    const modal = document.createElement('div');
+    modal.className = 'postpone-modal-overlay';
+    modal.innerHTML = `
+        <div class="postpone-modal">
+            <h3>Postpone Task</h3>
+            <p>Postponed until:</p>
+            <input type="datetime-local" id="postponeDate" required>
+            <div class="modal-actions">
+                <button onclick="submitPostpone(${applicationId})" class="btn-confirm">Submit</button>
+                <button onclick="closePostponeModal()" class="btn-cancel">Cancel</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+}
+
+function submitPostpone(applicationId) {
+    const date = document.getElementById('postponeDate').value;
+    if (!date) {
+        alert('Please select a date and time');
+        return;
+    }
+    
+    fetch(`/postpone_task/${applicationId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ postponed_until: date })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            closePostponeModal();
+            location.reload();
+        } else {
+            alert(data.message);
+        }
+    });
+}
+
+function closePostponeModal() {
+    const modal = document.querySelector('.postpone-modal-overlay');
+    if (modal) modal.remove();
+}
+
+function completeTask(applicationId) {
+    if (confirm('Mark this task as completed?')) {
+        fetch(`/complete_task/${applicationId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert(data.message);
+            }
+        });
+    }
+}
+
+function filterTasks() {
+    const filter = document.getElementById('taskFilter').value;
+    const sections = document.querySelectorAll('.tasks-section');
+    
+    sections.forEach(section => {
+        if (filter === 'all' || section.dataset.filter === filter) {
+            section.style.display = 'block';
+        } else {
+            section.style.display = 'none';
+        }
+    });
+}
+
+function updateCountdowns() {
+    const countdowns = document.querySelectorAll('.countdown');
+    
+    countdowns.forEach(countdown => {
+        const target = new Date(countdown.dataset.target);
+        const now = new Date();
+        const diff = target - now;
+        
+        if (diff > 0) {
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            
+            countdown.textContent = `Resumes in: ${days}d ${hours}h ${minutes}m`;
+        } else {
+            countdown.textContent = 'Ready to resume';
+            countdown.style.color = '#27ae60';
+        }
+    });
+}
+
+// Update countdowns every minute
+setInterval(updateCountdowns, 60000);
+document.addEventListener('DOMContentLoaded', updateCountdowns);
+</script>
+{% endblock %}

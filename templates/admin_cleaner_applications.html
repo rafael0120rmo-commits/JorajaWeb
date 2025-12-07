@@ -1,0 +1,962 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="admin-header">
+    <h1 class="page-title"><i class="fas fa-clipboard-list"></i> Cleaner Applications</h1>
+    <div class="stats-badge">{{ (pending|length + approved|length + rejected|length) }} total</div>
+</div>
+
+<div class="search-container">
+    <div class="search-filter-wrapper">
+        <div class="filter-box">
+            <select id="statusFilter" class="status-filter">
+                <option value="all"><i class="fas fa-list"></i> All Applications</option>
+                <option value="pending"><i class="fas fa-clock"></i> Pending</option>
+                <option value="approved"><i class="fas fa-check"></i> Approved</option>
+                <option value="rejected"><i class="fas fa-times"></i> Rejected</option>
+            </select>
+        </div>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search applications by name, email..." class="search-input">
+            <div class="search-results-count" id="resultsCount"></div>
+        </div>
+    </div>
+</div>
+
+{% for status, cleaners in [("Pending", pending), ("Approved", approved), ("Rejected", rejected)] %}
+<div class="status-section" data-status="{{ status.lower() }}">
+    <div class="section-header">
+        <h2 class="section-title">
+            {% if status == "Pending" %}<i class="fas fa-clock"></i>{% elif status == "Approved" %}<i class="fas fa-check"></i>{% else %}<i class="fas fa-times"></i>{% endif %}
+            {{ status }} Applications
+        </h2>
+        <span class="count-badge count-{{ status.lower() }}">{{ cleaners|length }}</span>
+    </div>
+
+    <div class="content-wrapper">
+        {% if cleaners %}
+        <div class="applications-grid">
+            {% for cleaner in cleaners %}
+            <div class="application-card" data-name="{{ cleaner.full_name.lower() }}" data-email="{{ cleaner.email.lower() }}" data-status="{{ status.lower() }}">
+                <div class="card-header">
+                    <div class="applicant-info">
+                        <div class="applicant-avatar">{{ cleaner.full_name[0] }}</div>
+                        <div class="applicant-details">
+                            <h3 class="applicant-name">{{ cleaner.full_name }}</h3>
+                            <p class="applicant-email">{{ cleaner.email }}</p>
+                            <span class="applicant-id">ID: {{ cleaner.id }}</span>
+                        </div>
+                    </div>
+                    <div class="status-badge status-{{ status.lower() }}">{{ status }}</div>
+                </div>
+                
+                <div class="card-actions">
+                    {% if status == "Pending" %}
+                    <a href="{{ url_for('approve_cleaner', user_id=cleaner.id) }}" class="btn btn-approve">
+                        <i class="fas fa-check"></i> Approve
+                    </a>
+                    <button onclick="rejectCleaner({{ cleaner.id }})" class="btn btn-reject">
+                        <i class="fas fa-times"></i> Reject
+                    </button>
+                    {% endif %}
+                    <button class="btn btn-view" onclick="toggleDocs('docs-{{ cleaner.id }}')">
+                        <i class="fas fa-file-alt"></i> View Documents
+                    </button>
+                </div>
+
+                <div id="docs-{{ cleaner.id }}" class="docs-section">
+                    <div class="docs-grid">
+                        <div class="docs-card">
+                            <h4 class="docs-title"><i class="fas fa-user"></i> Personal Information</h4>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <span class="info-label">Full Name:</span>
+                                    <span class="info-value">{{ cleaner.full_name }}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Age:</span>
+                                    <span class="info-value">{{ cleaner.age }} years</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Date of Birth:</span>
+                                    <span class="info-value">{{ cleaner.date_of_birth.strftime('%B %d, %Y') }}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Gender:</span>
+                                    <span class="info-value">{{ cleaner.gender }}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Contact:</span>
+                                    <span class="info-value">{{ cleaner.contact_number }}</span>
+                                </div>
+                                <div class="info-item full-width">
+                                    <span class="info-label">Address:</span>
+                                    <span class="info-value">{{ cleaner.home_address }}</span>
+                                </div>
+                                {% if cleaner.profile_photo %}
+                                <div class="info-item">
+                                    <span class="info-label">Profile Photo:</span>
+                                    {% set photo_ext = cleaner.profile_photo.split('.')[-1].lower() %}
+                                    {% if photo_ext in ['jpg', 'jpeg', 'png'] %}
+                                        <img src="{{ url_for('static', filename='uploads/photos/' ~ cleaner.profile_photo) }}" alt="Profile Photo" class="document-image">
+                                    {% else %}
+                                        <a href="{{ url_for('static', filename='uploads/photos/' ~ cleaner.profile_photo) }}" target="_blank" class="file-link"><i class="fas fa-image"></i> View Photo</a>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="docs-card">
+                            <h4 class="docs-title"><i class="fas fa-id-card"></i> Valid ID</h4>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <span class="info-label">ID Type:</span>
+                                    <span class="info-value">{{ cleaner.legal_id_type or 'Not specified' }}</span>
+                                </div>
+                                {% if cleaner.legal_id_file %}
+                                <div class="info-item">
+                                    <span class="info-label">ID Document:</span>
+                                    {% set id_ext = cleaner.legal_id_file.split('.')[-1].lower() %}
+                                    {% if id_ext in ['jpg', 'jpeg', 'png'] %}
+                                        <img src="{{ url_for('static', filename='uploads/ids/' ~ cleaner.legal_id_file) }}" alt="ID Document" class="document-image">
+                                    {% else %}
+                                        <a href="{{ url_for('static', filename='uploads/ids/' ~ cleaner.legal_id_file) }}" target="_blank" class="file-link"><i class="fas fa-file-alt"></i> View ID</a>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="docs-card">
+                            <h4 class="docs-title"><i class="fas fa-file-text"></i> Resume</h4>
+                            <div class="info-item">
+                                <span class="info-label">Resume File:</span>
+                                <span class="info-value">{{ cleaner.resume_file or 'No file uploaded' }}</span>
+                            </div>
+                            {% if cleaner.resume_file %}
+                                <div class="info-item">
+                                    <span class="info-label">View Resume:</span>
+                                    {% set resume_ext = cleaner.resume_file.split('.')[-1].lower() %}
+                                    {% if resume_ext in ['jpg', 'jpeg', 'png'] %}
+                                        <img src="{{ url_for('static', filename='uploads/resumes/' ~ cleaner.resume_file) }}" alt="Resume" class="document-image">
+                                    {% else %}
+                                        <a href="{{ url_for('static', filename='uploads/resumes/' ~ cleaner.resume_file) }}" target="_blank" class="file-link"><i class="fas fa-file-alt"></i> View Resume</a>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                            {% if cleaner.resume_json %}
+                                {% set resume = cleaner.parsed_resume %}
+                                <div class="resume-content">
+                                    {% if resume.summary or resume.objectives %}
+                                    <div class="resume-section">
+                                        <h5><i class="fas fa-align-left"></i> Summary</h5>
+                                        <p>{{ resume.summary or resume.objectives }}</p>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if resume.experience %}
+                                    <div class="resume-section">
+                                        <h5><i class="fas fa-briefcase"></i> Experience</h5>
+                                        <ul class="resume-list">
+                                            {% for exp in resume.experience %}
+                                                <li>{{ exp }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                    {% endif %}
+
+                                    {% if resume.education %}
+                                    <div class="resume-section">
+                                        <h5><i class="fas fa-graduation-cap"></i> Education</h5>
+                                        <ul class="resume-list">
+                                            {% for edu in resume.education %}
+                                                <li>{{ edu }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                    {% endif %}
+
+                                    {% if resume.skills or resume.other_professions %}
+                                    <div class="resume-section">
+                                        <h5><i class="fas fa-star"></i> Skills</h5>
+                                        <p>{{ resume.skills or resume.other_professions }}</p>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if resume.links %}
+                                    <div class="resume-section">
+                                        <h5><i class="fas fa-link"></i> Links</h5>
+                                        <p>{{ resume.links }}</p>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <p class="no-resume">No resume submitted</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon"><i class="fas fa-file-alt"></i></div>
+            <h3>No {{ status }} Applications</h3>
+            <p>No applications found in this category.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+
+<style>
+* {
+    font-family: 'Poppins', sans-serif;
+}
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: -20px -20px 2rem -20px;
+    padding: 2rem;
+    background: linear-gradient(135deg, #8e44ad 0%, #bb8fce 50%, #d2b4de 100%);
+    color: white;
+    box-shadow: 0 8px 32px rgba(142, 68, 173, 0.3);
+}
+
+.page-title {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 700;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.stats-badge {
+    background: rgba(255,255,255,0.15);
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.search-container {
+    margin-bottom: 1.5rem;
+}
+
+.search-filter-wrapper {
+    display: flex;
+    gap: 1rem;
+    max-width: 700px;
+    margin: 0 auto;
+    align-items: center;
+}
+
+.filter-box {
+    flex-shrink: 0;
+}
+
+.status-filter {
+    padding: 1rem 1.5rem;
+    border: 2px solid #e9ecef;
+    border-radius: 25px;
+    font-size: 1rem;
+    background: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    outline: none;
+    cursor: pointer;
+    font-weight: 500;
+    min-width: 180px;
+}
+
+.status-filter:focus {
+    border-color: #8e44ad;
+    box-shadow: 0 4px 20px rgba(142, 68, 173, 0.2);
+    transform: translateY(-2px);
+}
+
+.search-box {
+    position: relative;
+    flex: 1;
+}
+
+.search-input {
+    width: 100%;
+    padding: 1rem 1.5rem;
+    border: 2px solid #e9ecef;
+    border-radius: 25px;
+    font-size: 1rem;
+    background: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    outline: none;
+}
+
+.search-input:focus {
+    border-color: #8e44ad;
+    box-shadow: 0 4px 20px rgba(142, 68, 173, 0.2);
+    transform: translateY(-2px);
+}
+
+.search-results-count {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #8e44ad;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: none;
+}
+
+.status-section {
+    margin-bottom: 2rem;
+}
+
+.status-section.filtered-hidden {
+    display: none;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding: 1rem;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 12px;
+    border-left: 4px solid #8e44ad;
+}
+
+.section-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #495057;
+}
+
+.count-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.count-pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.count-approved {
+    background: #d4edda;
+    color: #155724;
+}
+
+.count-rejected {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.content-wrapper {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+.applications-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    gap: 1.5rem;
+    padding: 1.5rem;
+}
+
+.application-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    border: 1px solid #e9ecef;
+}
+
+.application-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.application-card.hidden {
+    display: none;
+}
+
+.card-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid #f8f9fa;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.applicant-info {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.applicant-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #8e44ad, #bb8fce);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 1.2rem;
+}
+
+.applicant-name {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.applicant-email {
+    margin: 0 0 0.25rem 0;
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.applicant-id {
+    font-size: 0.8rem;
+    color: #adb5bd;
+    font-weight: 500;
+}
+
+.status-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-approved {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-rejected {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.card-actions {
+    padding: 1rem 1.5rem;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.btn-approve {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+}
+
+.btn-approve:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+}
+
+.btn-reject {
+    background: linear-gradient(135deg, #dc3545, #e74c3c);
+    color: white;
+}
+
+.btn-reject:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+}
+
+.btn-view {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    color: white;
+}
+
+.btn-view:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.4);
+}
+
+.docs-section {
+    display: none;
+    padding: 1.5rem;
+    background: #f8f9fa;
+    border-top: 1px solid #e9ecef;
+}
+
+.docs-grid {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.docs-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.docs-title {
+    margin: 0 0 1rem 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #495057;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.info-item.full-width {
+    grid-column: 1 / -1;
+}
+
+.info-label {
+    font-weight: 600;
+    color: #6c757d;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.info-value {
+    color: #495057;
+    font-weight: 500;
+}
+
+.file-link {
+    color: #007bff;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.file-link:hover {
+    color: #0056b3;
+    text-decoration: underline;
+}
+
+.resume-content {
+    display: grid;
+    gap: 1rem;
+}
+
+.resume-section h5 {
+    margin: 0 0 0.5rem 0;
+    font-weight: 600;
+    color: #495057;
+}
+
+.resume-list {
+    margin: 0;
+    padding-left: 1.5rem;
+}
+
+.resume-list li {
+    margin-bottom: 0.25rem;
+    color: #6c757d;
+}
+
+.no-resume {
+    color: #6c757d;
+    font-style: italic;
+    text-align: center;
+    padding: 2rem;
+}
+
+.document-image {
+    max-width: 300px;
+    max-height: 200px;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.document-image:hover {
+    transform: scale(1.05);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #6c757d;
+}
+
+.empty-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+    margin: 0 0 0.5rem 0;
+    color: #495057;
+}
+
+.empty-state p {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+    .admin-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .page-title {
+        font-size: 1.5rem;
+    }
+    
+    .search-container {
+        padding: 0 1rem;
+    }
+    
+    .search-filter-wrapper {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .status-filter {
+        width: 100%;
+        min-width: auto;
+    }
+    
+    .applications-grid {
+        grid-template-columns: 1fr;
+        padding: 1rem;
+    }
+    
+    .section-header {
+        flex-direction: column;
+        gap: 0.5rem;
+        text-align: center;
+    }
+    
+    .card-actions {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+function toggleDocs(id) {
+    const el = document.getElementById(id);
+    const isVisible = el.style.display === 'block';
+    el.style.display = isVisible ? 'none' : 'block';
+    
+    // Smooth scroll to element if opening
+    if (!isVisible) {
+        setTimeout(() => {
+            el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 100);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    // Add smooth animations
+    const cards = document.querySelectorAll('.application-card');
+    cards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.1}s`;
+        card.style.animation = 'fadeInUp 0.6s ease forwards';
+    });
+
+    // Search and filter functionality
+    const searchInput = document.getElementById('searchInput');
+    const statusFilter = document.getElementById('statusFilter');
+    const resultsCount = document.getElementById('resultsCount');
+    const applicationCards = document.querySelectorAll('.application-card');
+    const statusSections = document.querySelectorAll('.status-section');
+    const totalApplications = applicationCards.length;
+
+    function applyFilters() {
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        const selectedStatus = statusFilter.value;
+        let visibleCount = 0;
+
+        // Handle section visibility based on filter
+        statusSections.forEach(section => {
+            const sectionStatus = section.dataset.status;
+            if (selectedStatus === 'all' || selectedStatus === sectionStatus) {
+                section.classList.remove('filtered-hidden');
+            } else {
+                section.classList.add('filtered-hidden');
+            }
+        });
+
+        // Handle card visibility based on search
+        applicationCards.forEach(card => {
+            const name = card.dataset.name;
+            const email = card.dataset.email;
+            const cardStatus = card.dataset.status;
+            
+            const matchesSearch = !searchTerm || name.includes(searchTerm) || email.includes(searchTerm);
+            const matchesFilter = selectedStatus === 'all' || selectedStatus === cardStatus;
+
+            if (matchesSearch && matchesFilter) {
+                card.classList.remove('hidden');
+                visibleCount++;
+            } else {
+                card.classList.add('hidden');
+            }
+        });
+
+        // Update results count
+        if (searchTerm || selectedStatus !== 'all') {
+            resultsCount.textContent = `${visibleCount} of ${totalApplications}`;
+            resultsCount.style.display = 'block';
+        } else {
+            resultsCount.style.display = 'none';
+        }
+    }
+
+    if (searchInput && statusFilter) {
+        searchInput.addEventListener('input', applyFilters);
+        searchInput.addEventListener('keyup', applyFilters);
+        statusFilter.addEventListener('change', applyFilters);
+    }
+});
+
+function rejectCleaner(userId) {
+    const modal = document.createElement('div');
+    modal.className = 'custom-modal';
+    modal.innerHTML = `
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-exclamation-circle"></i> Reject Cleaner Application</h3>
+            </div>
+            <div class="modal-body">
+                <label for="rejectionReason">Reason for Rejection:</label>
+                <textarea id="rejectionReason" placeholder="Enter reason for rejection (leave empty for default message: 'Invalid documentation. Please retry.')" rows="4"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button onclick="this.closest('.custom-modal').remove()" class="btn-cancel">Cancel</button>
+                <button onclick="submitRejection(${userId})" class="btn-confirm">Reject Application</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+    document.getElementById('rejectionReason').focus();
+}
+
+function submitRejection(userId) {
+    const reason = document.getElementById('rejectionReason').value.trim();
+    fetch(`/admin/reject_cleaner/${userId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason: reason })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error rejecting cleaner');
+        }
+    });
+}
+
+// Add CSS animation keyframes
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .custom-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        animation: fadeIn 0.3s ease;
+    }
+    
+    .modal-content {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        max-width: 500px;
+        width: 90%;
+        animation: slideUp 0.3s ease;
+    }
+    
+    .modal-header {
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #8e44ad, #bb8fce);
+        color: white;
+        border-radius: 16px 16px 0 0;
+    }
+    
+    .modal-header h3 {
+        margin: 0;
+        font-size: 1.3rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .modal-body {
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .modal-body label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: #495057;
+        text-align: left;
+    }
+    
+    .modal-body textarea {
+        width: 80%;
+        padding: 0.75rem;
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-family: 'Poppins', sans-serif;
+        resize: vertical;
+        transition: all 0.3s ease;
+        text-align: left;
+    }
+    
+    .modal-body textarea:focus {
+        outline: none;
+        border-color: #8e44ad;
+        box-shadow: 0 0 0 3px rgba(142, 68, 173, 0.1);
+    }
+    
+    .modal-footer {
+        padding: 1rem 1.5rem;
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+        border-top: 1px solid #e9ecef;
+    }
+    
+    .btn-cancel, .btn-confirm {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-cancel {
+        background: #6c757d;
+        color: white;
+    }
+    
+    .btn-cancel:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(108, 117, 125, 0.4);
+    }
+    
+    .btn-confirm {
+        background: linear-gradient(135deg, #dc3545, #e74c3c);
+        color: white;
+    }
+    
+    .btn-confirm:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}
+

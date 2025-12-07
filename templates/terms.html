@@ -1,0 +1,256 @@
+{% extends 'base.html' %}
+
+{% block title %}Terms & Conditions - Joraja{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="card shadow-lg">
+        <div class="card-header text-white text-center py-4" style="background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);">
+            <h1 class="mb-0"><i class="fas fa-file-contract"></i> Terms & Conditions</h1>
+            <p class="mb-0 mt-2">Effective Date: {{ current_date.strftime('%B %d, %Y') }}</p>
+        </div>
+        <div class="card-body p-5">
+            <div class="terms-content">
+                <section class="mb-5">
+                    <h2 class="text-success mb-3">1. Acceptance of Terms</h2>
+                    <p>By accessing and using Joraja ("the Platform"), you agree to be bound by these Terms and Conditions. If you do not agree to these terms, you must not use the Platform. These terms constitute a legally binding agreement between you and Joraja.</p>
+                </section>
+
+                <section class="mb-5">
+                    <h2 class="text-success mb-3">2. Privacy and Data Protection</h2>
+                    <p>Joraja is committed to protecting your privacy in accordance with Philippine law:</p>
+                    <ul>
+                        <li><strong>Republic Act No. 10173 (Data Privacy Act of 2012):</strong> All personal information collected through the Platform is processed in compliance with the Data Privacy Act. We collect, store, and process your data only for legitimate purposes related to providing cleaning services.</li>
+                        <li><strong>National Privacy Commission (NPC) Guidelines:</strong> Your personal data is protected with appropriate organizational, physical, and technical security measures.</li>
+                        <li>Users have the right to access, correct, and request deletion of their personal information.</li>
+                        <li>We will never sell, rent, or share your personal information with third parties without your explicit consent, except as required by law.</li>
+                        <li>All user data is stored securely and accessed only by authorized personnel.</li>
+                    </ul>
+                </section>
+
+                <section class="mb-5">
+                    <h2 class="text-success mb-3">3. Contractual Nature of Platform Actions</h2>
+                    <p>All actions performed on the Platform constitute legally binding contractual agreements:</p>
+                    <ul>
+                        <li><strong>Job Postings:</strong> When you post a cleaning job, you are making a binding offer to hire a cleaner under the terms specified.</li>
+                        <li><strong>Job Applications:</strong> When a cleaner applies for a job, they are expressing intent to enter into a service agreement.</li>
+                        <li><strong>Job Acceptance:</strong> When a cleaner accepts a job and the employer confirms, a legally binding service contract is formed under <strong>Articles 1305-1317 of the Civil Code of the Philippines</strong> (Law on Contracts).</li>
+                        <li><strong>Payment Obligations:</strong> Employers are contractually obligated to pay the agreed salary per hour as specified in the job posting.</li>
+                        <li><strong>Service Obligations:</strong> Cleaners are contractually obligated to complete the agreed services to a reasonable standard of quality.</li>
+                        <li>Failure to honor contractual obligations may result in account suspension, legal action, or both.</li>
+                    </ul>
+                </section>
+
+                <section class="mb-5">
+                    <h2 class="text-success mb-3">4. Labor Laws and Worker Rights</h2>
+                    <p>All cleaning services arranged through Joraja must comply with Philippine labor laws:</p>
+                    <ul>
+                        <li><strong>Presidential Decree No. 442 (Labor Code of the Philippines):</strong> All employment relationships must respect workers' rights including fair wages, safe working conditions, and humane treatment.</li>
+                        <li><strong>Republic Act No. 10361 (Domestic Workers Act / Batas Kasambahay):</strong> Domestic workers, including cleaners, are entitled to:
+                            <ul>
+                                <li>Minimum wage as prescribed by law (currently ₱50/hour minimum on the Platform)</li>
+                                <li>Rest periods and days off</li>
+                                <li>Safe and healthy working conditions</li>
+                                <li>Protection from abuse, harassment, and exploitation</li>
+                            </ul>
+                        </li>
+                        <li><strong>Republic Act No. 7877 (Anti-Sexual Harassment Act):</strong> Any form of sexual harassment is strictly prohibited and will result in immediate account termination and reporting to authorities.</li>
+                        <li><strong>Republic Act No. 11313 (Safe Spaces Act / Bawal Bastos Law):</strong> All users must maintain respectful conduct. Gender-based harassment in any form is prohibited.</li>
+                        <li>Employers must provide a safe working environment free from hazards.</li>
+                        <li>Cleaners have the right to refuse unsafe work without penalty.</li>
+                    </ul>
+                </section>
+
+                <section class="mb-5">
+                    <h2 class="text-success mb-3">5. Service Completion and Quality Standards</h2>
+                    <p>Both parties are expected to fulfill their obligations:</p>
+                    <ul>
+                        <li><strong>Cleaners must:</strong>
+                            <ul>
+                                <li>Arrive at the agreed time and location</li>
+                                <li>Complete services to a reasonable standard of quality</li>
+                                <li>Respect the employer's property and privacy</li>
+                                <li>Communicate any issues or delays promptly</li>
+                            </ul>
+                        </li>
+                        <li><strong>Employers must:</strong>
+                            <ul>
+                                <li>Provide accurate job descriptions and location information</li>
+                                <li>Ensure a safe working environment</li>
+                                <li>Pay the agreed compensation in full and on time</li>
+                                <li>Treat cleaners with respect and dignity</li>
+                            </ul>
+                        </li>
+                        <li>Failure to complete services without valid reason may result in account penalties.</li>
+                        <li>Disputes should be reported through the Platform's reporting system.</li>
+                    </ul>
+                </section>
+
+                <section class="mb-5">
+                    <h2 class="text-success mb-3">6. Account Suspension and Deletion</h2>
+                    <p>Joraja reserves the right to suspend or delete accounts for violations of these Terms:</p>
+                    <ul>
+                        <li><strong>Grounds for Suspension/Deletion:</strong>
+                            <ul>
+                                <li>Failure to complete agreed services without valid reason</li>
+                                <li>Non-payment for completed services</li>
+                                <li>Fraudulent activity or misrepresentation</li>
+                                <li>Harassment, abuse, or threatening behavior</li>
+                                <li>Violation of privacy or data protection rules</li>
+                                <li>Multiple reports or complaints from other users</li>
+                                <li>Violation of Philippine laws</li>
+                            </ul>
+                        </li>
+                        <li>Suspended accounts may be reviewed and reinstated at Joraja's discretion.</li>
+                        <li>Deleted accounts cannot be recovered and all data will be permanently removed.</li>
+                        <li>Users have the right to appeal account actions by contacting jorajaweb@gmail.com.</li>
+                    </ul>
+                </section>
+
+                <section class="mb-5">
+                    <h2 class="text-success mb-3">7. Legal Compliance and Law Enforcement</h2>
+                    <p>Joraja operates in full compliance with Philippine law and will cooperate with authorities:</p>
+                    <ul>
+                        <li><strong>Revised Penal Code of the Philippines:</strong> Criminal activities including theft, fraud, assault, or any criminal offense will be reported to law enforcement.</li>
+                        <li><strong>Republic Act No. 10175 (Cybercrime Prevention Act of 2012):</strong> Cyber-related offenses including online fraud, identity theft, and cyberbullying will be prosecuted.</li>
+                        <li><strong>Republic Act No. 9995 (Anti-Photo and Video Voyeurism Act):</strong> Unauthorized recording or photography is strictly prohibited.</li>
+                        <li><strong>Republic Act No. 10627 (Anti-Bullying Act):</strong> Bullying, intimidation, or harassment will not be tolerated.</li>
+                        <li><strong>Cooperation with Authorities:</strong> Joraja will provide user information to law enforcement agencies when presented with valid legal requests or court orders.</li>
+                        <li>Users who violate Philippine laws will have their accounts immediately suspended and reported to appropriate authorities including:
+                            <ul>
+                                <li>Philippine National Police (PNP)</li>
+                                <li>National Bureau of Investigation (NBI)</li>
+                                <li>Department of Labor and Employment (DOLE)</li>
+                                <li>National Privacy Commission (NPC)</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </section>
+
+                <section class="mb-5">
+                    <h2 class="text-success mb-3">8. Dispute Resolution</h2>
+                    <p>In case of disputes between users:</p>
+                    <ul>
+                        <li>Users should first attempt to resolve disputes through the Platform's reporting and chat system.</li>
+                        <li>Joraja administrators will mediate disputes and may take action including warnings, suspensions, or account deletion.</li>
+                        <li><strong>Barangay Justice System (Katarungang Pambarangay):</strong> For disputes involving amounts below ₱5,000, parties may be referred to barangay conciliation under Presidential Decree No. 1508.</li>
+                        <li><strong>Small Claims Court:</strong> For monetary disputes, parties may file claims in Small Claims Court under the Revised Rules on Small Claims Cases.</li>
+                        <li><strong>DOLE Mediation:</strong> Labor-related disputes may be brought to the Department of Labor and Employment for mediation.</li>
+                        <li>All disputes shall be governed by Philippine law and subject to the jurisdiction of Philippine courts.</li>
+                    </ul>
+                </section>
+
+                <section class="mb-5">
+                    <h2 class="text-success mb-3">9. Prohibited Activities</h2>
+                    <p>The following activities are strictly prohibited on the Platform:</p>
+                    <ul>
+                        <li>Creating fake accounts or impersonating others</li>
+                        <li>Posting false or misleading job listings</li>
+                        <li>Requesting or offering services outside the scope of cleaning</li>
+                        <li>Harassment, discrimination, or abusive behavior</li>
+                        <li>Attempting to circumvent Platform fees or payment systems</li>
+                        <li>Sharing contact information to conduct transactions outside the Platform</li>
+                        <li>Using the Platform for any illegal purpose</li>
+                        <li>Attempting to hack, disrupt, or damage the Platform</li>
+                        <li>Posting inappropriate, offensive, or illegal content</li>
+                    </ul>
+                </section>
+
+                <section class="mb-5">
+                    <h2 class="text-success mb-3">10. Limitation of Liability</h2>
+                    <p>While Joraja strives to provide a safe and reliable platform:</p>
+                    <ul>
+                        <li>Joraja acts as a facilitator connecting cleaners and employers and is not a party to the service contracts formed between users.</li>
+                        <li>Joraja is not liable for the quality of services provided by cleaners or the conduct of employers.</li>
+                        <li>Users engage with each other at their own risk and should exercise reasonable caution.</li>
+                        <li>Joraja is not responsible for any damages, losses, or injuries arising from services arranged through the Platform.</li>
+                        <li>Users are encouraged to verify identities, check reviews, and communicate clearly before entering into agreements.</li>
+                    </ul>
+                </section>
+
+                <section class="mb-5">
+                    <h2 class="text-success mb-3">11. Intellectual Property</h2>
+                    <p>All content on the Joraja Platform is protected:</p>
+                    <ul>
+                        <li><strong>Republic Act No. 8293 (Intellectual Property Code of the Philippines):</strong> The Joraja name, logo, design, and all Platform content are protected by intellectual property laws.</li>
+                        <li>Users may not copy, reproduce, or distribute Platform content without permission.</li>
+                        <li>Users retain ownership of content they upload but grant Joraja a license to use it for Platform operations.</li>
+                    </ul>
+                </section>
+
+                <section class="mb-5">
+                    <h2 class="text-success mb-3">12. Amendments to Terms</h2>
+                    <p>Joraja reserves the right to modify these Terms and Conditions:</p>
+                    <ul>
+                        <li>Users will be notified of significant changes via email or Platform notification.</li>
+                        <li>Continued use of the Platform after changes constitutes acceptance of the new terms.</li>
+                        <li>Users who do not agree to changes must discontinue use of the Platform.</li>
+                    </ul>
+                </section>
+
+                <section class="mb-5">
+                    <h2 class="text-success mb-3">13. Contact Information</h2>
+                    <p>For questions, concerns, or reports regarding these Terms and Conditions:</p>
+                    <ul>
+                        <li><strong>Email:</strong> jorajaweb@gmail.com</li>
+                        <li><strong>Platform:</strong> Use the admin chat feature for immediate assistance</li>
+                        <li><strong>Response Time:</strong> We aim to respond within 24 hours</li>
+                    </ul>
+                </section>
+
+                <section class="mb-5">
+                    <h2 class="text-success mb-3">14. Severability</h2>
+                    <p>If any provision of these Terms is found to be invalid or unenforceable under Philippine law, the remaining provisions shall continue in full force and effect.</p>
+                </section>
+
+                <section class="mb-5">
+                    <h2 class="text-success mb-3">15. Acknowledgment</h2>
+                    <div class="alert alert-success">
+                        <p class="mb-0"><strong>By using Joraja, you acknowledge that you have read, understood, and agree to be bound by these Terms and Conditions, and that you will comply with all applicable Philippine laws and regulations.</strong></p>
+                    </div>
+                </section>
+
+
+            </div>
+        </div>
+        <div class="card-footer text-center text-muted py-3">
+            <small>© {{ current_date.year }} Joraja. All rights reserved. | Governed by the Laws of the Republic of the Philippines</small>
+        </div>
+    </div>
+</div>
+
+<style>
+.terms-content h2 {
+    border-bottom: 2px solid #2ecc71;
+    padding-bottom: 10px;
+}
+
+.terms-content ul {
+    line-height: 1.8;
+}
+
+.terms-content li {
+    margin-bottom: 10px;
+}
+
+.terms-content section {
+    text-align: justify;
+}
+
+.card {
+    border: none;
+    border-radius: 15px;
+}
+
+.card-header {
+    border-radius: 15px 15px 0 0 !important;
+}
+
+.card-footer {
+    background-color: #f8f9fa;
+    border-radius: 0 0 15px 15px !important;
+}
+</style>
+
+
+{% endblock %}

@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="docs-container">
+    <div class="docs-header">
+        <h2>📋 Cleaner Documents</h2>
+        <p>{{ user.full_name }} - Application Review</p>
+    </div>
+
+    <div class="docs-content">
+        <!-- Personal Information -->
+        <div class="docs-card">
+            <h3 class="card-title">👤 Personal Information</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Full Name</span>
+                    <span class="info-value">{{ user.full_name }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Age</span>
+                    <span class="info-value">{{ user.age }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Gender</span>
+                    <span class="info-value">{{ user.gender }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Contact Number</span>
+                    <span class="info-value">{{ user.contact_number }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Email</span>
+                    <span class="info-value">{{ user.email }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Date of Birth</span>
+                    <span class="info-value">{{ user.date_of_birth.strftime('%B %d, %Y') }}</span>
+                </div>
+                <div class="info-item full-width">
+                    <span class="info-label">Home Address</span>
+                    <span class="info-value">{{ user.home_address }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Documents -->
+        <div class="docs-card">
+            <h3 class="card-title">📁 Documents</h3>
+            <div class="documents-grid">
+                <!-- Profile Photo -->
+                {% if user.profile_photo %}
+                <div class="document-item">
+                    <div class="doc-icon photo">📷</div>
+                    <div class="doc-info">
+                        <h4>Profile Photo</h4>
+                        <p>{{ user.profile_photo }}</p>
+                        <a href="{{ url_for('static', filename='uploads/photos/' + user.profile_photo) }}" target="_blank" class="doc-link">View Photo</a>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Valid ID -->
+                {% if user.legal_id_file %}
+                <div class="document-item">
+                    <div class="doc-icon id">🆔</div>
+                    <div class="doc-info">
+                        <h4>Valid ID</h4>
+                        <p>{{ user.legal_id_type or 'ID Document' }}</p>
+                        <a href="{{ url_for('static', filename='uploads/ids/' + user.legal_id_file) }}" target="_blank" class="doc-link">View ID</a>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Resume -->
+                {% if user.resume_file %}
+                <div class="document-item">
+                    <div class="doc-icon resume">📝</div>
+                    <div class="doc-info">
+                        <h4>Resume</h4>
+                        <p>Uploaded resume file</p>
+                        <a href="{{ url_for('static', filename='uploads/resumes/' + user.resume_file) }}" target="_blank" class="doc-link">View Resume</a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+* {
+    font-family: 'Poppins', sans-serif;
+}
+
+.docs-container {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.docs-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding: 2rem;
+    background: linear-gradient(135deg, #8e44ad 0%, #9b59b6 100%);
+    color: white;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(142, 68, 173, 0.3);
+}
+
+.docs-header h2 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem 0;
+}
+
+.docs-header p {
+    font-size: 1.1rem;
+    margin: 0;
+    opacity: 0.9;
+}
+
+.docs-content {
+    display: grid;
+    gap: 2rem;
+}
+
+.docs-card {
+    background: white;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border-left: 4px solid #8e44ad;
+}
+
+.card-title {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin: 0 0 1.5rem 0;
+    color: #2c3e50;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.info-item.full-width {
+    grid-column: 1 / -1;
+}
+
+.info-label {
+    font-weight: 600;
+    color: #6c757d;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.info-value {
+    color: #2c3e50;
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+
+.documents-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.document-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: #f8f9fa;
+    border-radius: 12px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.document-item:hover {
+    border-color: #8e44ad;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(142, 68, 173, 0.2);
+}
+
+.doc-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.doc-icon.photo {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+}
+
+.doc-icon.id {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+}
+
+.doc-icon.resume {
+    background: linear-gradient(135deg, #8e44ad, #9b59b6);
+}
+
+.doc-info h4 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.doc-info p {
+    margin: 0 0 1rem 0;
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.doc-link {
+    background: linear-gradient(135deg, #8e44ad, #9b59b6);
+    color: white;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-block;
+}
+
+.doc-link:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(142, 68, 173, 0.3);
+}
+
+@media (max-width: 768px) {
+    .docs-container {
+        margin: 1rem;
+        padding: 0;
+    }
+    
+    .docs-header {
+        padding: 1.5rem;
+    }
+    
+    .docs-header h2 {
+        font-size: 2rem;
+    }
+    
+    .docs-card {
+        padding: 1.5rem;
+    }
+    
+    .info-grid,
+    .documents-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .document-item {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+</style>
+{% endblock %}

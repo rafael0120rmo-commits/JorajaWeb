@@ -1,0 +1,44 @@
+/* Soft squared cards */
+.card {
+    border-radius: 12px;
+    background: var(--white);
+    border: 1px solid var(--lavender-light);
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(155,120,255,0.1);
+}
+
+/* Soft buttons */
+.btn {
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-weight: 500;
+    border: none;
+}
+
+.btn-primary {
+    background: var(--lavender-dark);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--lavender);
+}
+
+/* Inputs */
+input, select, textarea {
+    border-radius: 10px;
+    border: 1px solid var(--lavender-light);
+    padding: 10px;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--lavender-dark);
+    box-shadow: 0 0 6px rgba(155,120,255,0.2);
+}
+
+/* Sidebar / Navbar */
+.sidebar {
+    background: var(--lavender);
+    color: var(--text-dark);
+}

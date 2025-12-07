@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="resume-container">
+    <div class="resume-header">
+        <h2>📄 Resume</h2>
+        <p>{{ manual_resume.name or user.full_name }}</p>
+    </div>
+
+    <div class="resume-content">
+        <!-- Personal Information -->
+        <div class="resume-card">
+            <h3 class="card-title">👤 Personal Information</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Name</span>
+                    <span class="info-value">{{ manual_resume.name or user.full_name or 'Not provided' }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Date of Birth</span>
+                    <span class="info-value">{{ manual_resume.dob or user.date_of_birth.strftime('%Y-%m-%d') or 'Not provided' }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Sex</span>
+                    <span class="info-value">{{ manual_resume.sex or user.gender or 'Not provided' }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Email</span>
+                    <span class="info-value">{{ manual_resume.email or user.email or 'Not provided' }}</span>
+                </div>
+                <div class="info-item full-width">
+                    <span class="info-label">Address</span>
+                    <span class="info-value">{{ manual_resume.address or user.home_address or 'Not provided' }}</span>
+                </div>
+                <div class="info-item full-width">
+                    <span class="info-label">Links</span>
+                    <span class="info-value">{{ manual_resume.links or 'Not provided' }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary/Objectives -->
+        <div class="resume-card">
+            <h3 class="card-title">📋 Summary</h3>
+            <div class="resume-section">
+                <p>{{ manual_resume.summary or manual_resume.objectives or 'Not provided' }}</p>
+            </div>
+        </div>
+
+        <!-- Experience -->
+        <div class="resume-card">
+            <h3 class="card-title">💼 Experience</h3>
+            <div class="resume-section">
+                {% if manual_resume.experience and manual_resume.experience|length > 0 %}
+                <ul class="resume-list">
+                    {% for exp in manual_resume.experience %}
+                        {% if exp %}
+                        <li>{{ exp }}</li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p>Not provided</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Education -->
+        <div class="resume-card">
+            <h3 class="card-title">🎓 Education</h3>
+            <div class="resume-section">
+                {% if manual_resume.education and manual_resume.education|length > 0 %}
+                <ul class="resume-list">
+                    {% for edu in manual_resume.education %}
+                        {% if edu %}
+                        <li>{{ edu }}</li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p>Not provided</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Skills -->
+        <div class="resume-card">
+            <h3 class="card-title">⚡ Skills</h3>
+            <div class="resume-section">
+                <p>{{ manual_resume.skills or manual_resume.other_professions or 'Not provided' }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+* {
+    font-family: 'Poppins', sans-serif;
+}
+
+.resume-container {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.resume-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding: 2rem;
+    background: linear-gradient(135deg, #8e44ad 0%, #9b59b6 100%);
+    color: white;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(142, 68, 173, 0.3);
+}
+
+.resume-header h2 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem 0;
+}
+
+.resume-header p {
+    font-size: 1.2rem;
+    margin: 0;
+    opacity: 0.9;
+    font-weight: 500;
+}
+
+.resume-content {
+    display: grid;
+    gap: 2rem;
+}
+
+.resume-card {
+    background: white;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border-left: 4px solid #8e44ad;
+}
+
+.card-title {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin: 0 0 1.5rem 0;
+    color: #2c3e50;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.info-item.full-width {
+    grid-column: 1 / -1;
+}
+
+.info-label {
+    font-weight: 600;
+    color: #6c757d;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.info-value {
+    color: #2c3e50;
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+
+.resume-section {
+    color: #495057;
+    line-height: 1.6;
+}
+
+.resume-section p {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.resume-list {
+    margin: 0;
+    padding-left: 1.5rem;
+    list-style-type: disc;
+}
+
+.resume-list li {
+    margin-bottom: 0.8rem;
+    line-height: 1.5;
+    font-size: 1rem;
+}
+
+@media (max-width: 768px) {
+    .resume-container {
+        margin: 1rem;
+        padding: 0;
+    }
+    
+    .resume-header {
+        padding: 1.5rem;
+    }
+    
+    .resume-header h2 {
+        font-size: 2rem;
+    }
+    
+    .resume-card {
+        padding: 1.5rem;
+    }
+    
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

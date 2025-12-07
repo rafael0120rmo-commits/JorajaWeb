@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width:500px; margin:auto; margin-top:50px; background-color:#fff; padding:30px; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,0.1);">
+    <h2 style="text-align:center; margin-bottom:25px;">Register</h2>
+    
+    <form method="POST" enctype="multipart/form-data">
+        <label>Full Name</label>
+        <input type="text" name="full_name" required class="form-input" id="fullNameInput">
+
+        <label>Age</label>
+        <input type="number" name="age" required class="form-input" id="ageInput">
+        <div id="ageWarning" style="color: #e74c3c; font-size: 0.9rem; margin-top: 5px; display: none;">Age doesn't match date of birth</div>
+
+        <label>Date of Birth</label>
+        <input type="date" name="date_of_birth" required class="form-input" id="dobInput">
+
+        <label>Gender</label>
+        <select name="gender" required class="form-input">
+            <option value="" disabled selected>Select Gender</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+        </select>
+
+        <label>Contact Number</label>
+        <input type="text" name="contact_number" required class="form-input">
+
+        <label>Email</label>
+        <input type="email" name="email" required class="form-input">
+
+        <label>Home Address</label>
+        <input type="text" name="home_address" required class="form-input">
+
+        <label>Password (minimum 6 characters)</label>
+        <input type="password" name="password" required minlength="6" class="form-input" id="passwordInput">
+
+        <div style="margin: 20px 0; padding: 15px; background-color: #f8f9fa; border-radius: 8px; border: 1px solid #dee2e6;">
+            <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                <input type="checkbox" id="termsCheckbox" style="width: auto; margin-right: 10px;">
+                <label for="termsCheckbox" style="margin: 0; cursor: pointer;">
+                    I have read the <a href="#" onclick="showTermsModal(); return false;" style="color: #2ecc71; font-weight: 500;">Terms and Conditions</a>
+                </label>
+            </div>
+            <div id="verificationQuestion" style="display: none; margin-top: 15px; text-align: center;">
+                <label style="font-weight: 500; color: #2c3e50; display: block; margin-bottom: 10px;">Verification: What Republic Act number is the Data Privacy Act?</label>
+                <input type="text" id="raAnswer" class="form-input" placeholder="Enter RA number" style="margin: 0 auto; max-width: 200px; text-align: center;">
+                <div id="answerFeedback" style="margin-top: 5px; font-size: 0.9rem;"></div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="registerBtn" disabled>Register</button>
+    </form>
+
+    <p style="text-align:center; margin-top:15px;">Already have an account? <a href="{{ url_for('login') }}" style="color:#3498db;">Login</a></p>
+</div>
+
+<style>
+    .form-input {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 12px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+    }
+
+    .btn-primary {
+        width: 100%;
+        background-color: #3498db;
+        color: white;
+        padding: 10px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        background-color: #2980b9;
+    }
+
+    .btn-primary:disabled {
+        background-color: #bdc3c7;
+        cursor: not-allowed;
+    }
+</style>
+
+<script>
+let ageValid = false;
+let termsVerified = false;
+
+function validateAge() {
+    const ageInput = document.getElementById('ageInput');
+    const dobInput = document.getElementById('dobInput');
+    const warning = document.getElementById('ageWarning');
+    
+    if (ageInput.value && dobInput.value) {
+        const dob = new Date(dobInput.value);
+        const today = new Date();
+        const calcAge = today.getFullYear() - dob.getFullYear() - 
+            ((today.getMonth() < dob.getMonth() || 
+              (today.getMonth() === dob.getMonth() && today.getDate() < dob.getDate())) ? 1 : 0);
+        
+        if (parseInt(ageInput.value) !== calcAge) {
+            warning.style.display = 'block';
+            ageValid = false;
+        } else {
+            warning.style.display = 'none';
+            ageValid = true;
+        }
+    } else {
+        ageValid = false;
+    }
+    validateForm();
+}
+
+function validateForm() {
+    const form = document.querySelector('form');
+    const registerBtn = document.getElementById('registerBtn');
+    const inputs = form.querySelectorAll('input[required], select[required]');
+    
+    let allValid = true;
+    
+    inputs.forEach(input => {
+        if (!input.value.trim()) {
+            allValid = false;
+        }
+        if (input.type === 'password' && input.value.length < 6) {
+            allValid = false;
+        }
+    });
+    
+    // Check if age matches date of birth
+    if (!ageValid) {
+        allValid = false;
+    }
+    
+    // Check if terms are verified
+    if (!termsVerified) {
+        allValid = false;
+    }
+    
+    registerBtn.disabled = !allValid;
+}
+
+document.getElementById('ageInput').addEventListener('input', validateAge);
+document.getElementById('dobInput').addEventListener('change', validateAge);
+document.querySelectorAll('input, select').forEach(input => {
+    input.addEventListener('input', validateForm);
+    input.addEventListener('change', validateForm);
+});
+
+// Terms checkbox handler
+document.getElementById('termsCheckbox').addEventListener('change', function() {
+    const verificationDiv = document.getElementById('verificationQuestion');
+    if (this.checked) {
+        verificationDiv.style.display = 'block';
+    } else {
+        verificationDiv.style.display = 'none';
+        document.getElementById('raAnswer').value = '';
+        document.getElementById('answerFeedback').innerHTML = '';
+        termsVerified = false;
+        validateForm();
+    }
+});
+
+// RA answer verification
+document.getElementById('raAnswer').addEventListener('input', function() {
+    const answer = this.value.trim();
+    const feedback = document.getElementById('answerFeedback');
+    
+    if (answer === '10173') {
+        feedback.innerHTML = '<span style="color: #2ecc71;"><i class="fas fa-check-circle"></i> Correct! You may now register.</span>';
+        termsVerified = true;
+    } else if (answer.length > 0) {
+        feedback.innerHTML = '<span style="color: #e74c3c;"><i class="fas fa-times-circle"></i> Incorrect. Please try again.</span>';
+        termsVerified = false;
+    } else {
+        feedback.innerHTML = '';
+        termsVerified = false;
+    }
+    validateForm();
+});
+
+// Initial validation
+validateForm();
+</script>
+{% endblock %}

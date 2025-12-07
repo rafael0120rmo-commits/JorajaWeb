@@ -1,0 +1,413 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="profile-container">
+    <!-- Cover Photo Section -->
+    <div class="cover-section">
+        <div class="cover-photo cover-{{ user.role }}{% if user.role == 'customer' and user.status == 'blacklisted' %} cover-blacklisted{% endif %}"></div>
+        <div class="profile-header">
+            <div class="profile-photo-container">
+                <img src="{% if user.profile_photo %}{{ url_for('static', filename='uploads/photos/' ~ user.profile_photo) }}{% else %}https://via.placeholder.com/150/27ae60/ffffff?text={{ user.full_name[0] }}{% endif %}" 
+                     alt="Profile Picture" class="profile-photo">
+            </div>
+            <div class="profile-info">
+                <h1 class="profile-name">{{ user.full_name }}</h1>
+                <p class="profile-role">
+                    {% if user.role == 'admin' %}
+                        ⚙️ Administrator
+                    {% elif user.role == 'cleaner' %}
+                        🧹 Professional Cleaner
+                    {% else %}
+                        👤 Customer
+                    {% endif %}
+                </p>
+                <p class="profile-location">📍 {{ user.home_address }}</p>
+            </div>
+            <div class="profile-actions">
+                {% if current_user.id == user.id %}
+                    <a href="{{ url_for('edit_profile') }}" class="btn-edit-profile">
+                        ✏️ Edit Profile
+                    </a>
+
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Details Cards -->
+    <div class="profile-content">
+        <div class="profile-card">
+            <h3 class="card-title">👤 Personal Information</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Full Name</span>
+                    <span class="info-value">{{ user.full_name }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Age</span>
+                    <span class="info-value">{{ user.age }} years old</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Date of Birth</span>
+                    <span class="info-value">{{ user.date_of_birth.strftime('%B %d, %Y') }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Gender</span>
+                    <span class="info-value">{{ user.gender }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-card">
+            <h3 class="card-title">📞 Contact Information</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Email Address</span>
+                    <span class="info-value">{{ user.email }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Phone Number</span>
+                    <span class="info-value">{{ user.contact_number }}</span>
+                </div>
+                <div class="info-item full-width">
+                    <span class="info-label">Home Address</span>
+                    <span class="info-value">{{ user.home_address }}</span>
+                </div>
+            </div>
+        </div>
+
+        {% if user.role == 'cleaner' %}
+        <div class="profile-card">
+            <h3 class="card-title"><i class="fas fa-broom"></i> Cleaner Status</h3>
+            <div class="status-badge status-{{ user.cleaner_status }}">
+                {% if user.cleaner_status == 'approved' %}
+                    <i class="fas fa-check-circle"></i> Verified Professional Cleaner
+                    {% if user.average_rating %}
+                    <div class="rating-display">{{ user.average_rating }}/5 ⭐</div>
+                    {% endif %}
+                {% elif user.cleaner_status == 'pending' %}
+                    <i class="fas fa-clock"></i> Application Under Review
+                {% else %}
+                    <i class="fas fa-user"></i> Customer Account
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Completed Tasks Section for Cleaners -->
+        {% if user.cleaner_status == 'approved' %}
+        <div class="profile-card">
+            <h3 class="card-title"><i class="fas fa-trophy"></i> Completed Tasks</h3>
+            {% set completed_tasks = user.job_applications|selectattr('status', 'equalto', 'completed')|list %}
+            {% if completed_tasks %}
+                <div class="completed-tasks-grid">
+                    {% for task in completed_tasks %}
+                    <div class="completed-task-item">
+                        <h4>{{ task.job.title }}</h4>
+                        <p>{{ task.job.barangay }}, {{ task.job.municipality }}</p>
+                        {% if task.rating %}
+                        <div class="task-rating">
+                            <i class="fas fa-star"></i> {{ task.rating }}/5
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="no-tasks">No completed tasks yet</p>
+            {% endif %}
+        </div>
+        {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+<style>
+* {
+    font-family: 'Poppins', sans-serif;
+}
+
+.profile-container {
+    width: 100%;
+    margin: 0;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.cover-section {
+    position: relative;
+}
+
+.cover-photo {
+    height: 200px;
+    position: relative;
+}
+
+.cover-customer {
+    background: linear-gradient(135deg, #27ae60 0%, #2ecc71 50%, #58d68d 100%);
+}
+
+.cover-cleaner {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 50%, #5dade2 100%);
+}
+
+.cover-admin {
+    background: linear-gradient(135deg, #8e44ad 0%, #9b59b6 50%, #bb8fce 100%);
+}
+
+.cover-blacklisted {
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 50%, #5d6d7e 100%) !important;
+}
+
+.profile-header {
+    padding: 0 2rem 2rem 2rem;
+    position: relative;
+    margin-top: -80px;
+    display: flex;
+    align-items: flex-end;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+.profile-photo-container {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.profile-photo {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    border: 6px solid white;
+    object-fit: cover;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+}
+
+.profile-info {
+    flex: 1;
+    min-width: 250px;
+    margin-top: 80px;
+}
+
+.profile-name {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem 0;
+    color: #2c3e50;
+}
+
+.profile-role {
+    font-size: 1.2rem;
+    color: #27ae60;
+    margin: 0 0 0.5rem 0;
+    font-weight: 600;
+}
+
+.profile-location {
+    color: #6c757d;
+    margin: 0;
+    font-size: 1rem;
+}
+
+.profile-actions {
+    margin-top: 80px;
+    flex-shrink: 0;
+}
+
+.btn-edit-profile {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: white;
+    padding: 1rem 2rem;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+}
+
+.btn-edit-profile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+}
+
+.btn-send-message {
+    background: linear-gradient(135deg, #8e44ad, #9b59b6);
+    color: white;
+    padding: 1rem 2rem;
+    border-radius: 25px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-shadow: 0 4px 15px rgba(142, 68, 173, 0.3);
+    font-size: 1rem;
+}
+
+.btn-send-message:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(142, 68, 173, 0.4);
+}
+
+.profile-content {
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 2rem;
+}
+
+.profile-card {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 2rem;
+    border-left: 4px solid #27ae60;
+}
+
+.card-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin: 0 0 1.5rem 0;
+    color: #2c3e50;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.info-item.full-width {
+    grid-column: 1 / -1;
+}
+
+.info-label {
+    font-weight: 600;
+    color: #6c757d;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.info-value {
+    color: #2c3e50;
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+
+.status-badge {
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    font-weight: 600;
+    text-align: center;
+    font-size: 1.1rem;
+}
+
+.status-approved {
+    background: #d4edda;
+    color: #155724;
+    border: 2px solid #c3e6cb;
+}
+
+.status-pending {
+    background: #fff3cd;
+    color: #856404;
+    border: 2px solid #ffeaa7;
+}
+
+.rating-display {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    color: #f39c12;
+    font-weight: 700;
+}
+
+.completed-tasks-grid {
+    display: grid;
+    gap: 1rem;
+}
+
+.completed-task-item {
+    background: white;
+    padding: 1rem;
+    border-radius: 8px;
+    border-left: 3px solid #27ae60;
+}
+
+.completed-task-item h4 {
+    margin: 0 0 0.5rem 0;
+    color: #2c3e50;
+    font-size: 1rem;
+}
+
+.completed-task-item p {
+    margin: 0 0 0.5rem 0;
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.task-rating {
+    color: #f39c12;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.no-tasks {
+    color: #6c757d;
+    font-style: italic;
+    text-align: center;
+    padding: 2rem;
+}
+
+@media (max-width: 768px) {
+    .profile-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 1rem;
+    }
+    
+    .profile-info {
+        margin-top: 1rem;
+    }
+    
+    .profile-actions {
+        margin-top: 1rem;
+    }
+    
+    .profile-name {
+        font-size: 2rem;
+    }
+    
+    .profile-content {
+        padding: 1rem;
+    }
+    
+    .profile-card {
+        padding: 1.5rem;
+    }
+    
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+
+</script>
+{% endblock %}

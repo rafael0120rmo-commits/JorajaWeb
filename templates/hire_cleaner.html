@@ -1,0 +1,386 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hire-container">
+    <div class="hire-header">
+        <h2>🧹 Hire a Cleaner!</h2>
+        <p>Find and hire professional cleaners for your needs</p>
+    </div>
+
+    <div class="controls-section">
+        <div class="search-bar">
+            <form method="GET" class="search-form">
+                <input type="text" name="search" placeholder="Search cleaners by name or location..." value="{{ search }}">
+                <input type="hidden" name="sort" value="{{ sort_by }}">
+                <button type="submit"><i class="fas fa-search"></i></button>
+            </form>
+        </div>
+        
+        <div class="sort-controls">
+            <label for="sortSelect">Sort by:</label>
+            <select id="sortSelect" onchange="sortCleaners()">
+                <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest to Oldest</option>
+                <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %}>Oldest to Newest</option>
+                <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Name</option>
+                <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Star Rating</option>
+            </select>
+        </div>
+    </div>
+
+    {% if cleaners %}
+        <div class="cleaners-grid">
+            {% for cleaner in cleaners %}
+            <div class="cleaner-card">
+                <div class="cleaner-avatar">
+                    {% if cleaner.profile_photo %}
+                        <img src="{{ url_for('static', filename='uploads/photos/' + cleaner.profile_photo) }}" alt="Profile">
+                    {% else %}
+                        <div class="avatar-placeholder">{{ cleaner.full_name[0] }}</div>
+                    {% endif %}
+                </div>
+                <div class="cleaner-info">
+                    <h3>{{ cleaner.full_name }}</h3>
+                    <p class="cleaner-age">Age: {{ cleaner.age }}</p>
+                    <p class="cleaner-location">{{ cleaner.home_address }}</p>
+                    <div class="cleaner-rating">
+                        {% for i in range(1, 6) %}
+                            {% if i <= cleaner.avg_rating %}
+                                <span class="star filled">★</span>
+                            {% else %}
+                                <span class="star">☆</span>
+                            {% endif %}
+                        {% endfor %}
+                        <span class="rating-text">({{ cleaner.avg_rating }})</span>
+                    </div>
+                </div>
+                <div class="cleaner-actions">
+                    <a href="{{ url_for('user_profile', user_id=cleaner.id) }}" class="btn-view">View Profile</a>
+                    {% if cleaner.is_hired %}
+                        <span class="btn-hired">Hired</span>
+                    {% else %}
+                        <a href="{{ url_for('hire_specific_cleaner', cleaner_id=cleaner.id) }}" class="btn-hire">Hire</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-cleaners">
+            <div class="no-cleaners-icon">🧹</div>
+            <h3>No cleaners available</h3>
+            <p>There are currently no approved cleaners in the system.</p>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.hire-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+.hire-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding: 2rem;
+    background: linear-gradient(135deg, #00bcd4 0%, #26c6da 50%, #4dd0e1 100%);
+    color: white;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 188, 212, 0.3);
+}
+
+.hire-header h2 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem 0;
+}
+
+.hire-header p {
+    font-size: 1.1rem;
+    margin: 0;
+    opacity: 0.9;
+}
+
+.controls-section {
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.search-bar {
+    flex: 1;
+    min-width: 300px;
+}
+
+.search-form {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.search-form input[type="text"] {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    border: 2px solid #e0f7fa;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    background: white;
+    color: #006064;
+}
+
+.search-form input[type="text"]:focus {
+    outline: none;
+    border-color: #00bcd4;
+    box-shadow: 0 0 0 3px rgba(0, 188, 212, 0.1);
+}
+
+.search-form button {
+    padding: 0.75rem 1rem;
+    background: linear-gradient(135deg, #00bcd4, #26c6da);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.search-form button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(0, 188, 212, 0.4);
+}
+
+.sort-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.sort-controls label {
+    font-weight: 600;
+    color: #006064;
+    white-space: nowrap;
+}
+
+.sort-controls select {
+    padding: 0.75rem 1rem;
+    border: 2px solid #e0f7fa;
+    border-radius: 8px;
+    background: white;
+    color: #006064;
+    font-size: 0.9rem;
+    cursor: pointer;
+    min-width: 180px;
+}
+
+.sort-controls select:focus {
+    outline: none;
+    border-color: #00bcd4;
+}
+
+.cleaners-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 2rem;
+}
+
+.cleaner-card {
+    background: white;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border-left: 4px solid #00bcd4;
+    transition: all 0.3s ease;
+}
+
+.cleaner-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(0, 188, 212, 0.2);
+}
+
+.cleaner-avatar {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.cleaner-avatar img {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #00bcd4;
+}
+
+.avatar-placeholder {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #00bcd4, #26c6da);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 600;
+    margin: 0 auto;
+}
+
+.cleaner-info {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.cleaner-info h3 {
+    margin: 0 0 0.5rem 0;
+    color: #006064;
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+
+.cleaner-age, .cleaner-location {
+    margin: 0.25rem 0;
+    color: #00838f;
+    font-size: 0.9rem;
+}
+
+.cleaner-rating {
+    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+}
+
+.star {
+    color: #ffc107;
+    font-size: 1.2rem;
+}
+
+.star.filled {
+    color: #ffc107;
+}
+
+.rating-text {
+    margin-left: 0.5rem;
+    color: #00838f;
+    font-size: 0.9rem;
+}
+
+.cleaner-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+}
+
+.btn-view, .btn-hire {
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    text-align: center;
+    transition: all 0.3s ease;
+    flex: 1;
+}
+
+.btn-view {
+    background: #e0f7fa;
+    color: #00838f;
+    border: 2px solid #b2ebf2;
+}
+
+.btn-view:hover {
+    background: #b2ebf2;
+    color: #006064;
+    transform: translateY(-1px);
+}
+
+.btn-hire {
+    background: linear-gradient(135deg, #00bcd4, #26c6da);
+    color: white;
+    border: 2px solid transparent;
+}
+
+.btn-hire:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(0, 188, 212, 0.4);
+}
+
+.btn-hired {
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    text-align: center;
+    transition: all 0.3s ease;
+    flex: 1;
+    background: #78909c;
+    color: white;
+    border: 2px solid transparent;
+    cursor: not-allowed;
+}
+
+.no-cleaners {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #00838f;
+}
+
+.no-cleaners-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    color: #00bcd4;
+}
+
+.no-cleaners h3 {
+    margin: 0 0 1rem 0;
+    color: #006064;
+    font-size: 1.5rem;
+}
+
+.no-cleaners p {
+    margin: 0;
+    font-size: 1rem;
+    color: #00838f;
+}
+
+@media (max-width: 768px) {
+    .cleaners-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .hire-header {
+        padding: 1.5rem;
+    }
+    
+    .hire-header h2 {
+        font-size: 2rem;
+    }
+    
+    .controls-section {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+    
+    .search-bar {
+        min-width: auto;
+    }
+    
+    .sort-controls {
+        justify-content: space-between;
+    }
+}
+</style>
+
+<script>
+function sortCleaners() {
+    const sortBy = document.getElementById('sortSelect').value;
+    const search = '{{ search }}';
+    let url = `{{ url_for('hire_cleaner') }}?sort=${sortBy}`;
+    if (search) {
+        url += `&search=${encodeURIComponent(search)}`;
+    }
+    window.location.href = url;
+}
+</script>
+{% endblock %}

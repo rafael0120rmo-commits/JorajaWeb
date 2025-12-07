@@ -1,0 +1,407 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="admin-header">
+    <h1 class="page-title">🗑️ Deleted Accounts</h1>
+    <div class="stats-badge">{{ users|length }} deleted</div>
+</div>
+
+<div class="search-container">
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="🔍 Search deleted accounts by email..." class="search-input">
+        <div class="search-results-count" id="resultsCount"></div>
+    </div>
+</div>
+
+<div class="content-wrapper">
+    {% if users %}
+    <div class="deleted-grid">
+        {% for user in users %}
+        <div class="deleted-card" data-email="{{ user.email.lower() }}" data-name="{{ user.full_name.lower() if user.full_name else '' }}">
+            <div class="card-header">
+                <div class="deleted-info">
+                    <div class="deleted-avatar">🗑️</div>
+                    <div class="deleted-details">
+                        <h3 class="deleted-name">{{ user.full_name or 'Unknown User' }}</h3>
+                        <p class="deleted-email">{{ user.email }}</p>
+                        <span class="deleted-id">ID: {{ user.id }}</span>
+                    </div>
+                </div>
+                <div class="status-badge status-deleted">Deleted</div>
+            </div>
+            
+            <div class="card-content">
+                <div class="password-section">
+                    <span class="password-label">Password Hash:</span>
+                    <div class="password-hash">{{ user.password_hash[:50] }}...</div>
+                </div>
+            </div>
+            
+            <div class="card-actions">
+                <form action="{{ url_for('admin_restore_user', user_id=user.id) }}" method="POST" class="inline-form">
+                    <button type="submit" class="btn btn-restore" title="Restore Account">
+                        ✅ Restore Account
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">✨</div>
+        <h3>No Deleted Accounts</h3>
+        <p>All accounts are active!</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+* {
+    font-family: 'Poppins', sans-serif;
+}
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: -20px -20px 2rem -20px;
+    padding: 2rem;
+    background: linear-gradient(135deg, #e74c3c 0%, #ec7063 50%, #f1948a 100%);
+    color: white;
+    box-shadow: 0 8px 32px rgba(231, 76, 60, 0.3);
+}
+
+.page-title {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 700;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.stats-badge {
+    background: rgba(255,255,255,0.15);
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.search-container {
+    margin-bottom: 1.5rem;
+}
+
+.search-box {
+    position: relative;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.search-input {
+    width: 100%;
+    padding: 1rem 1.5rem;
+    border: 2px solid #e9ecef;
+    border-radius: 25px;
+    font-size: 1rem;
+    background: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    outline: none;
+}
+
+.search-input:focus {
+    border-color: #e74c3c;
+    box-shadow: 0 4px 20px rgba(231, 76, 60, 0.2);
+    transform: translateY(-2px);
+}
+
+.search-results-count {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #e74c3c;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: none;
+}
+
+.content-wrapper {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+.deleted-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    gap: 1.5rem;
+    padding: 1.5rem;
+}
+
+.deleted-card {
+    background: #fff5f5;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    border: 1px solid #ffebee;
+    border-left: 4px solid #e74c3c;
+}
+
+.deleted-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.deleted-card.hidden {
+    display: none;
+}
+
+.card-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid #ffebee;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.deleted-info {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.deleted-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+}
+
+.deleted-name {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.deleted-email {
+    margin: 0 0 0.25rem 0;
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.deleted-id {
+    font-size: 0.8rem;
+    color: #adb5bd;
+    font-weight: 500;
+}
+
+.status-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-deleted {
+    background: #ffebee;
+    color: #c62828;
+}
+
+.card-content {
+    padding: 1rem 1.5rem;
+    background: #fafafa;
+}
+
+.password-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.password-label {
+    font-weight: 600;
+    color: #6c757d;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.password-hash {
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    color: #495057;
+    background: white;
+    padding: 0.75rem;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+    word-break: break-all;
+}
+
+.card-actions {
+    padding: 1rem 1.5rem;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.inline-form {
+    display: inline;
+    width: 100%;
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    justify-content: center;
+}
+
+.btn-restore {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    color: white;
+}
+
+.btn-restore:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(39, 174, 96, 0.4);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #6c757d;
+}
+
+.empty-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+    margin: 0 0 0.5rem 0;
+    color: #495057;
+}
+
+.empty-state p {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+    .admin-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .page-title {
+        font-size: 1.5rem;
+    }
+    
+    .search-container {
+        padding: 0 1rem;
+    }
+    
+    .deleted-grid {
+        grid-template-columns: 1fr;
+        padding: 1rem;
+    }
+    
+    .card-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Add smooth animations
+    const cards = document.querySelectorAll('.deleted-card');
+    cards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.1}s`;
+        card.style.animation = 'fadeInUp 0.6s ease forwards';
+    });
+
+    // Search functionality
+    const searchInput = document.getElementById('searchInput');
+    const resultsCount = document.getElementById('resultsCount');
+    const deletedCards = document.querySelectorAll('.deleted-card');
+    const totalDeleted = deletedCards.length;
+
+    function performSearch() {
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        let visibleCount = 0;
+
+        deletedCards.forEach(card => {
+            const email = card.dataset.email;
+            const name = card.dataset.name;
+            
+            const isMatch = email.includes(searchTerm) || name.includes(searchTerm);
+
+            if (isMatch) {
+                card.classList.remove('hidden');
+                visibleCount++;
+            } else {
+                card.classList.add('hidden');
+            }
+        });
+
+        // Update results count
+        if (searchTerm) {
+            resultsCount.textContent = `${visibleCount} of ${totalDeleted}`;
+            resultsCount.style.display = 'block';
+        } else {
+            resultsCount.style.display = 'none';
+        }
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener('input', performSearch);
+        searchInput.addEventListener('keyup', performSearch);
+    }
+});
+
+
+
+// Add CSS animation keyframes
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+`;
+document.head.appendChild(style);
+</script>
+
+{% endblock %}

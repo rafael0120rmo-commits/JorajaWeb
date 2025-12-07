@@ -1,0 +1,514 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="admin-header">
+    <h1 class="page-title"><i class="fas fa-ban"></i> Blacklisted Accounts</h1>
+    <div class="stats-badge">{{ users|length }} users</div>
+</div>
+
+<div class="search-container">
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search users by name, email, or contact..." class="search-input">
+        <div class="search-results-count" id="resultsCount"></div>
+    </div>
+</div>
+
+<div class="content-wrapper">
+    {% if users %}
+    <div class="table-container">
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Contact</th>
+                    <th>Details</th>
+                    <th>Role</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr class="user-row">
+                    <td class="user-cell">
+                        <div class="user-info">
+                            <div class="user-avatar">{{ user.full_name[0] }}</div>
+                            <div class="user-details">
+                                <div class="user-name">{{ user.full_name }}</div>
+                                <div class="user-email">{{ user.email }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="contact-cell">
+                        <div class="contact-info">
+                            <div class="phone"><i class="fas fa-phone"></i> {{ user.contact_number }}</div>
+                            <div class="address"><i class="fas fa-map-marker-alt"></i> {{ user.home_address[:30] }}{% if user.home_address|length > 30 %}...{% endif %}</div>
+                        </div>
+                    </td>
+                    <td class="details-cell">
+                        <div class="user-meta">
+                            <span class="age-badge">{{ user.age }}y</span>
+                            <span class="gender-badge">{{ user.gender }}</span>
+                            <div class="dob">{{ user.date_of_birth.strftime('%b %d, %Y') }}</div>
+                        </div>
+                    </td>
+                    <td class="role-cell">
+                        <span class="role-badge role-{{ user.role }}">{{ user.role.title() }}</span>
+                    </td>
+                    <td class="actions-cell">
+                        <div class="action-buttons">
+                            <a href="{{ url_for('edit_user_admin', user_id=user.id) }}" class="btn btn-edit" title="Edit User">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <form action="{{ url_for('admin_unblacklist_user', user_id=user.id) }}" method="POST" class="inline-form">
+                                <button type="submit" class="btn btn-restore" title="Remove from Blacklist">
+                                    <i class="fas fa-undo"></i> Restore
+                                </button>
+                            </form>
+                            <form action="{{ url_for('admin_delete_user', user_id=user.id) }}" method="POST" class="inline-form">
+                                <button type="submit" class="btn btn-delete" title="Delete User">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon"><i class="fas fa-check-circle"></i></div>
+        <h3>No Blacklisted Users</h3>
+        <p>All users are in good standing!</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: -20px -20px 2rem -20px;
+    padding: 2rem;
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 50%, #5d6d7e 100%);
+    color: white;
+    box-shadow: 0 8px 32px rgba(44, 62, 80, 0.3);
+}
+
+.page-title {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 700;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.stats-badge {
+    background: rgba(255,255,255,0.15);
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.search-container {
+    margin-bottom: 1.5rem;
+}
+
+.search-box {
+    position: relative;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.search-input {
+    width: 100%;
+    padding: 1rem 1.5rem;
+    border: 2px solid #e9ecef;
+    border-radius: 25px;
+    font-size: 1rem;
+    background: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    outline: none;
+}
+
+.search-input:focus {
+    border-color: #2c3e50;
+    box-shadow: 0 4px 20px rgba(44, 62, 80, 0.2);
+    transform: translateY(-2px);
+}
+
+.search-results-count {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #2c3e50;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: none;
+}
+
+.user-row.hidden {
+    display: none;
+}
+
+.content-wrapper {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+.modern-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.modern-table thead {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.modern-table th {
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+    color: #495057;
+    border-bottom: 2px solid #dee2e6;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.user-row {
+    transition: all 0.2s ease;
+    border-bottom: 1px solid #f8f9fa;
+}
+
+.user-row:hover {
+    background: linear-gradient(135deg, #f8f9ff 0%, #fff5f5 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.modern-table td {
+    padding: 1rem;
+    vertical-align: middle;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.user-name {
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0.25rem;
+}
+
+.user-email {
+    color: #6c757d;
+    font-size: 0.85rem;
+}
+
+.contact-info .phone, .contact-info .address {
+    margin-bottom: 0.25rem;
+    font-size: 0.85rem;
+    color: #495057;
+}
+
+.user-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.age-badge, .gender-badge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-right: 0.25rem;
+}
+
+.age-badge {
+    background: #e3f2fd;
+    color: #1976d2;
+}
+
+.gender-badge {
+    background: #f3e5f5;
+    color: #7b1fa2;
+}
+
+.dob {
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+.role-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.role-user {
+    background: #e8f5e8;
+    color: #2e7d32;
+}
+
+.role-cleaner {
+    background: #fff3e0;
+    color: #f57c00;
+}
+
+.role-admin {
+    background: #ffebee;
+    color: #c62828;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.inline-form {
+    display: inline;
+}
+
+.btn {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.btn-edit {
+    background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+    color: white;
+}
+
+.btn-edit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(79, 195, 247, 0.4);
+}
+
+.btn-restore {
+    background: linear-gradient(135deg, #66bb6a, #4caf50);
+    color: white;
+}
+
+.btn-restore:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 187, 106, 0.4);
+}
+
+.btn-delete {
+    background: linear-gradient(135deg, #ef5350, #f44336);
+    color: white;
+}
+
+.btn-delete:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(239, 83, 80, 0.4);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #6c757d;
+}
+
+.empty-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+    margin: 0 0 0.5rem 0;
+    color: #495057;
+}
+
+.empty-state p {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+    .admin-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .page-title {
+        font-size: 1.5rem;
+    }
+    
+    .search-container {
+        padding: 0 1rem;
+    }
+    
+    .search-input {
+        font-size: 0.9rem;
+        padding: 0.8rem 1rem;
+    }
+    
+    .modern-table, .modern-table thead, .modern-table tbody, .modern-table th, .modern-table td, .modern-table tr {
+        display: block;
+    }
+    
+    .modern-table thead tr {
+        display: none;
+    }
+    
+    .user-row {
+        margin-bottom: 1rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        padding: 1rem;
+    }
+    
+    .modern-table td {
+        border: none;
+        padding: 0.5rem 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .modern-table td:before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: #495057;
+        flex: 1;
+    }
+    
+    .user-cell:before { content: "User: "; }
+    .contact-cell:before { content: "Contact: "; }
+    .details-cell:before { content: "Details: "; }
+    .role-cell:before { content: "Role: "; }
+    .actions-cell:before { content: "Actions: "; }
+    
+    .action-buttons {
+        flex-direction: column;
+        width: 100%;
+    }
+    
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Add smooth animations
+    const rows = document.querySelectorAll('.user-row');
+    rows.forEach((row, index) => {
+        row.style.animationDelay = `${index * 0.1}s`;
+        row.style.animation = 'fadeInUp 0.6s ease forwards';
+    });
+
+    // Search functionality
+    const searchInput = document.getElementById('searchInput');
+    const resultsCount = document.getElementById('resultsCount');
+    const userRows = document.querySelectorAll('.user-row');
+    const totalUsers = userRows.length;
+
+    function performSearch() {
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        let visibleCount = 0;
+
+        userRows.forEach(row => {
+            const userName = row.querySelector('.user-name').textContent.toLowerCase();
+            const userEmail = row.querySelector('.user-email').textContent.toLowerCase();
+            const userPhone = row.querySelector('.phone').textContent.toLowerCase();
+            const userAddress = row.querySelector('.address').textContent.toLowerCase();
+            
+            const isMatch = userName.includes(searchTerm) || 
+                          userEmail.includes(searchTerm) || 
+                          userPhone.includes(searchTerm) || 
+                          userAddress.includes(searchTerm);
+
+            if (isMatch) {
+                row.classList.remove('hidden');
+                visibleCount++;
+            } else {
+                row.classList.add('hidden');
+            }
+        });
+
+        // Update results count
+        if (searchTerm) {
+            resultsCount.textContent = `${visibleCount} of ${totalUsers}`;
+            resultsCount.style.display = 'block';
+        } else {
+            resultsCount.style.display = 'none';
+        }
+    }
+
+    searchInput.addEventListener('input', performSearch);
+    searchInput.addEventListener('keyup', performSearch);
+});
+
+
+
+// Add CSS animation keyframes
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+`;
+document.head.appendChild(style);
+</script>
+
+{% endblock %}
+

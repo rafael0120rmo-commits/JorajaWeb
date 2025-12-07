@@ -1,0 +1,414 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="chats-container">
+    <div class="chats-header">
+        <h2>💬 Chats</h2>
+        <p>Your conversations with job applications</p>
+    </div>
+
+    {% if admin_chat %}
+        <div class="chat-list">
+            <div class="chat-item pinned-admin-chat" onclick="openAdminChat({{ admin_chat.sender_id }})">
+                <div class="chat-avatar">
+                    <div class="avatar-circle admin-avatar">🛡️</div>
+                    <div class="pinned-badge">PINNED</div>
+                </div>
+                <div class="chat-info">
+                    <div class="chat-name">MODERATION TEAM CONCERN</div>
+                    <div class="chat-participants">with Moderation Team</div>
+                    <div class="chat-preview">{{ admin_chat.message[:50] }}{% if admin_chat.message|length > 50 %}...{% endif %}</div>
+                </div>
+                <div class="chat-time">
+                    <span class="timestamp" data-utc="{{ admin_chat.timestamp.isoformat() }}"></span>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    
+    {% if applications %}
+        <div class="chat-list">
+            {% for application in applications %}
+                <div class="chat-item {% if application.has_unread %}unread{% endif %} {% if application.is_new %}new-chat{% endif %}" onclick="openChat({{ application.id }})">
+                    <div class="chat-avatar">
+                        {% if current_user.is_cleaner %}
+                            <div class="avatar-circle">{{ application.job.user.full_name[0] }}</div>
+                        {% else %}
+                            <div class="avatar-circle">{{ application.cleaner.full_name[0] }}</div>
+                        {% endif %}
+                        {% if application.is_new %}
+                            <div class="new-notification">NEW</div>
+                        {% endif %}
+                    </div>
+                    <div class="chat-info">
+                        <div class="chat-name">
+                            {% if application.status == 'completed' %}
+                                (DONE!) {{ application.job.title }}
+                            {% elif application.status == 'postponed' %}
+                                (Postponed) {{ application.job.title }}
+                            {% elif application.status == 'postpone_requested' %}
+                                (POSTPONE REQUESTED) {{ application.job.title }}
+                            {% else %}
+                                {{ application.job.title }}
+                            {% endif %}
+                        </div>
+                        <div class="chat-participants">
+                            {% if current_user.is_cleaner %}
+                                with {{ application.job.user.full_name }}
+                            {% else %}
+                                with {{ application.cleaner.full_name }}
+                            {% endif %}
+                        </div>
+                        <div class="chat-preview">
+                            {% if application.chat_messages %}
+                                {{ application.chat_messages[-1].message[:50] }}{% if application.chat_messages[-1].message|length > 50 %}...{% endif %}
+                            {% else %}
+                                No messages yet
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="chat-time">
+                        {% if application.chat_messages %}
+                            <span class="timestamp" data-utc="{{ application.chat_messages[-1].timestamp.isoformat() }}"></span>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-chats">
+            <div class="no-chats-icon">💬</div>
+            <h3>No chats available</h3>
+            <p>You don't have any active conversations yet. Chats become available when job applications are accepted, completed, or postponed.</p>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.chats-container {
+    max-width: 800px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.chats-header {
+    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 50%, #8b5cf6 100%);
+    color: white;
+    padding: 2rem;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(79, 70, 229, 0.3);
+    margin-top: 10px;
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.chats-header h2 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-family: 'Inter', sans-serif;
+}
+
+.chats-header p {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+    font-family: 'Inter', sans-serif;
+}
+
+.chat-list {
+    padding: 0;
+}
+
+.chat-item {
+    display: flex;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #e4e6ea;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.chat-item:hover {
+    background: #f8f9fa;
+}
+
+.chat-item.unread {
+    font-weight: bold;
+    background: rgba(79, 70, 229, 0.05);
+    border-left: 4px solid #4f46e5;
+}
+
+.chat-item.unread:hover {
+    background: rgba(79, 70, 229, 0.1);
+}
+
+.chat-item.new-chat {
+    font-weight: bold;
+    background: rgba(255, 193, 7, 0.1);
+    border-left: 4px solid #ffc107;
+}
+
+.chat-item.new-chat:hover {
+    background: rgba(255, 193, 7, 0.2);
+}
+
+.chat-item.pinned-admin-chat {
+    background: linear-gradient(135deg, rgba(220, 53, 69, 0.1), rgba(231, 76, 60, 0.1));
+    border-left: 4px solid #dc3545;
+    border-top: 2px solid #dc3545;
+    border-bottom: 2px solid #dc3545;
+}
+
+.chat-item.pinned-admin-chat:hover {
+    background: linear-gradient(135deg, rgba(220, 53, 69, 0.15), rgba(231, 76, 60, 0.15));
+}
+
+.admin-avatar {
+    background: linear-gradient(135deg, #dc3545, #e74c3c) !important;
+}
+
+.pinned-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: #dc3545;
+    color: white;
+    font-size: 0.6rem;
+    font-weight: bold;
+    padding: 2px 6px;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.chat-avatar {
+    position: relative;
+}
+
+.new-notification {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: #dc3545;
+    color: white;
+    font-size: 0.6rem;
+    font-weight: bold;
+    padding: 2px 6px;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.chat-item:last-child {
+    border-bottom: none;
+}
+
+.chat-avatar {
+    margin-right: 1rem;
+}
+
+.avatar-circle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.2rem;
+    box-shadow: 0 2px 10px rgba(79, 70, 229, 0.3);
+    font-family: 'Inter', sans-serif;
+    letter-spacing: -0.01em;
+}
+
+.chat-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.chat-name {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: #1e293b;
+    margin-bottom: 0.25rem;
+    font-family: 'Inter', sans-serif;
+    letter-spacing: -0.01em;
+}
+
+.chat-participants {
+    font-size: 0.9rem;
+    color: #64748b;
+    margin-bottom: 0.25rem;
+    font-family: 'Inter', sans-serif;
+    letter-spacing: -0.01em;
+}
+
+.chat-preview {
+    font-size: 0.9rem;
+    color: #64748b;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: 'Inter', sans-serif;
+    letter-spacing: -0.01em;
+}
+
+.chat-time {
+    font-size: 0.8rem;
+    color: #64748b;
+    margin-left: 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+}
+
+.no-chats {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #64748b;
+    font-family: 'Inter', sans-serif;
+}
+
+.no-chats-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.no-chats h3 {
+    margin: 0 0 1rem 0;
+    color: #1e293b;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-family: 'Inter', sans-serif;
+}
+
+.no-chats p {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.6;
+    letter-spacing: -0.01em;
+    font-family: 'Inter', sans-serif;
+}
+
+@media (max-width: 768px) {
+    .chats-container {
+        margin: 0;
+        border-radius: 0;
+    }
+    
+    .chat-item {
+        padding: 1rem;
+    }
+    
+    .avatar-circle {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+    }
+    
+    .chat-name {
+        font-size: 1rem;
+    }
+    
+    .chat-participants,
+    .chat-preview {
+        font-size: 0.8rem;
+    }
+}
+
+.notifications-section {
+    margin-bottom: 2rem;
+}
+
+.section-title {
+    font-size: 1.3rem;
+    color: #2c3e50;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.notification-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1rem 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    border-left: 4px solid #3498db;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.3s ease;
+}
+
+.notification-card:hover {
+    transform: translateX(4px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.notification-card.unread {
+    background: #e8f4fd;
+    border-left-color: #2980b9;
+}
+
+.notification-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.notification-content {
+    flex: 1;
+}
+
+.notification-content p {
+    margin: 0 0 0.3rem 0;
+    color: #2c3e50;
+    font-weight: 500;
+}
+
+.notification-time {
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+</style>
+
+<script>
+function openChat(applicationId) {
+    window.location.href = `/chat/${applicationId}`;
+}
+
+function openAdminChat(adminId) {
+    window.location.href = `/admin_chat/${adminId}`;
+}
+
+// Convert UTC timestamps to local time
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.timestamp').forEach(function(element) {
+        const utcTime = element.getAttribute('data-utc');
+        if (utcTime) {
+            const localTime = new Date(utcTime);
+            element.textContent = localTime.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

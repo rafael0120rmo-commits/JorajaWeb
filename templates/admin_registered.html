@@ -1,0 +1,513 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="admin-header">
+    <h1 class="page-title"><i class="fas fa-users"></i> Registered Users</h1>
+    <div class="stats-badge">{{ users|length }} users</div>
+</div>
+
+<div class="search-container">
+    <div class="search-filter-wrapper">
+        <div class="filter-box">
+            <select id="roleFilter" class="role-filter">
+                <option value="all"><i class="fas fa-list"></i> All Users</option>
+                <option value="customer"><i class="fas fa-user"></i> Customer</option>
+                <option value="cleaner"><i class="fas fa-broom"></i> Cleaner</option>
+                <option value="admin"><i class="fas fa-cog"></i> Admin</option>
+                <option value="blacklisted"><i class="fas fa-ban"></i> Blacklisted</option>
+            </select>
+        </div>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search users by name, email..." class="search-input">
+            <div class="search-results-count" id="resultsCount"></div>
+        </div>
+    </div>
+</div>
+
+<div class="content-wrapper">
+    {% if users %}
+    <div class="users-grid">
+        {% for user in users %}
+        <div class="user-card" data-name="{{ user.full_name.lower() }}" data-email="{{ user.email.lower() }}" data-role="{% if user.is_blacklisted %}blacklisted{% elif user.role == 'admin' %}admin{% elif user.is_cleaner %}cleaner{% else %}customer{% endif %}">
+            <div class="card-header">
+                <div class="user-info">
+                    <div class="user-avatar">{{ user.full_name[0] }}</div>
+                    <div class="user-details">
+                        <h3 class="user-name"><a href="{{ url_for('user_profile', user_id=user.id) }}" class="user-name-link">{{ user.full_name }}</a></h3>
+                        <p class="user-email">{{ user.email }}</p>
+                        <span class="user-id">ID: {{ user.id }}</span>
+                    </div>
+                </div>
+                <div class="role-badge role-{% if user.is_blacklisted %}blacklisted{% elif user.role == 'admin' %}admin{% elif user.is_cleaner %}cleaner{% else %}customer{% endif %}">
+                    {% if user.is_blacklisted %}
+                        <i class="fas fa-ban"></i> Blacklisted
+                    {% elif user.role == 'admin' %}
+                        <i class="fas fa-cog"></i> Admin
+                    {% elif user.is_cleaner %}
+                        <i class="fas fa-broom"></i> Cleaner
+                    {% else %}
+                        <i class="fas fa-user"></i> Customer
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if user.role != 'admin' %}
+            <div class="card-actions">
+                <a href="{{ url_for('edit_user_admin', user_id=user.id) }}" class="btn btn-edit" title="Edit User">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+                
+                {% if user.is_blacklisted %}
+                <form action="{{ url_for('admin_unblacklist_user', user_id=user.id) }}" method="POST" class="inline-form">
+                    <button type="submit" class="btn btn-unblacklist" title="Remove from Blacklist">
+                        <i class="fas fa-check"></i> Unblacklist
+                    </button>
+                </form>
+                {% else %}
+                <form action="{{ url_for('admin_blacklist_user', user_id=user.id) }}" method="POST" class="inline-form">
+                    <button type="submit" class="btn btn-blacklist" title="Add to Blacklist">
+                        <i class="fas fa-ban"></i> Blacklist
+                    </button>
+                </form>
+                {% endif %}
+                
+                <form action="{{ url_for('admin_delete_user', user_id=user.id) }}" method="POST" class="inline-form">
+                    <button type="submit" class="btn btn-delete" title="Delete User">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon"><i class="fas fa-users"></i></div>
+        <h3>No Registered Users</h3>
+        <p>No users found in the system.</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+* {
+    font-family: 'Poppins', sans-serif;
+}
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: -20px -20px 2rem -20px;
+    padding: 2rem;
+    background: linear-gradient(135deg, #3498db 0%, #5dade2 50%, #85c1e9 100%);
+    color: white;
+    box-shadow: 0 8px 32px rgba(52, 152, 219, 0.3);
+}
+
+.page-title {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 700;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.stats-badge {
+    background: rgba(255,255,255,0.15);
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.search-container {
+    margin-bottom: 1.5rem;
+}
+
+.search-filter-wrapper {
+    display: flex;
+    gap: 1rem;
+    max-width: 700px;
+    margin: 0 auto;
+    align-items: center;
+}
+
+.filter-box {
+    flex-shrink: 0;
+}
+
+.role-filter {
+    padding: 1rem 1.5rem;
+    border: 2px solid #e9ecef;
+    border-radius: 25px;
+    font-size: 1rem;
+    background: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    outline: none;
+    cursor: pointer;
+    font-weight: 500;
+    min-width: 180px;
+}
+
+.role-filter:focus {
+    border-color: #3498db;
+    box-shadow: 0 4px 20px rgba(52, 152, 219, 0.2);
+    transform: translateY(-2px);
+}
+
+.search-box {
+    position: relative;
+    flex: 1;
+}
+
+.search-input {
+    width: 100%;
+    padding: 1rem 1.5rem;
+    border: 2px solid #e9ecef;
+    border-radius: 25px;
+    font-size: 1rem;
+    background: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    outline: none;
+}
+
+.search-input:focus {
+    border-color: #3498db;
+    box-shadow: 0 4px 20px rgba(52, 152, 219, 0.2);
+    transform: translateY(-2px);
+}
+
+.search-results-count {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #3498db;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: none;
+}
+
+.content-wrapper {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+.users-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    gap: 1.5rem;
+    padding: 1.5rem;
+}
+
+.user-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    border: 1px solid #e9ecef;
+}
+
+.user-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.user-card.hidden {
+    display: none;
+}
+
+.card-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid #f8f9fa;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.user-info {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.user-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3498db, #5dade2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 1.2rem;
+}
+
+.user-name {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.user-name-link {
+    color: #2c3e50;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.user-name-link:hover {
+    color: #27ae60;
+    text-decoration: underline;
+}
+
+.user-email {
+    margin: 0 0 0.25rem 0;
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.user-id {
+    font-size: 0.8rem;
+    color: #adb5bd;
+    font-weight: 500;
+}
+
+.role-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.role-customer {
+    background: #e3f2fd;
+    color: #1976d2;
+}
+
+.role-cleaner {
+    background: #e8f5e8;
+    color: #2e7d32;
+}
+
+.role-admin {
+    background: #fff3e0;
+    color: #f57c00;
+}
+
+.role-blacklisted {
+    background: #ffebee;
+    color: #c62828;
+}
+
+.card-actions {
+    padding: 1rem 1.5rem;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.inline-form {
+    display: inline;
+}
+
+.btn {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.btn-edit {
+    background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+    color: white;
+}
+
+.btn-edit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(79, 195, 247, 0.4);
+}
+
+.btn-unblacklist {
+    background: linear-gradient(135deg, #66bb6a, #4caf50);
+    color: white;
+}
+
+.btn-unblacklist:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 187, 106, 0.4);
+}
+
+.btn-blacklist {
+    background: linear-gradient(135deg, #ffb74d, #ff9800);
+    color: white;
+}
+
+.btn-blacklist:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 183, 77, 0.4);
+}
+
+.btn-delete {
+    background: linear-gradient(135deg, #ef5350, #f44336);
+    color: white;
+}
+
+.btn-delete:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(239, 83, 80, 0.4);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #6c757d;
+}
+
+.empty-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+    margin: 0 0 0.5rem 0;
+    color: #495057;
+}
+
+.empty-state p {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+    .admin-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .page-title {
+        font-size: 1.5rem;
+    }
+    
+    .search-container {
+        padding: 0 1rem;
+    }
+    
+    .search-filter-wrapper {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .role-filter {
+        width: 100%;
+        min-width: auto;
+    }
+    
+    .users-grid {
+        grid-template-columns: 1fr;
+        padding: 1rem;
+    }
+    
+    .card-actions {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Add smooth animations
+    const cards = document.querySelectorAll('.user-card');
+    cards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.1}s`;
+        card.style.animation = 'fadeInUp 0.6s ease forwards';
+    });
+
+    // Search and filter functionality
+    const searchInput = document.getElementById('searchInput');
+    const roleFilter = document.getElementById('roleFilter');
+    const resultsCount = document.getElementById('resultsCount');
+    const userCards = document.querySelectorAll('.user-card');
+    const totalUsers = userCards.length;
+
+    function applyFilters() {
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        const selectedRole = roleFilter.value;
+        let visibleCount = 0;
+
+        userCards.forEach(card => {
+            const name = card.dataset.name;
+            const email = card.dataset.email;
+            const role = card.dataset.role;
+            
+            const matchesSearch = !searchTerm || name.includes(searchTerm) || email.includes(searchTerm);
+            const matchesFilter = selectedRole === 'all' || selectedRole === role;
+
+            if (matchesSearch && matchesFilter) {
+                card.classList.remove('hidden');
+                visibleCount++;
+            } else {
+                card.classList.add('hidden');
+            }
+        });
+
+        // Update results count
+        if (searchTerm || selectedRole !== 'all') {
+            resultsCount.textContent = `${visibleCount} of ${totalUsers}`;
+            resultsCount.style.display = 'block';
+        } else {
+            resultsCount.style.display = 'none';
+        }
+    }
+
+    if (searchInput && roleFilter) {
+        searchInput.addEventListener('input', applyFilters);
+        searchInput.addEventListener('keyup', applyFilters);
+        roleFilter.addEventListener('change', applyFilters);
+    }
+});
+
+
+
+// Add CSS animation keyframes
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+`;
+document.head.appendChild(style);
+</script>
+
+{% endblock %}

@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Joraja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+<style>
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        margin: 0;
+        background-color: #f8fafc;
+        font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+        letter-spacing: -0.01em;
+    }
+
+    header {
+        background: linear-gradient(135deg, #1e8449 0%, #239b56 50%, #27ae60 100%);
+        color: white;
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        box-shadow: 0 4px 20px rgba(30, 132, 73, 0.4);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    header h1 {
+        margin: 0;
+        font-size: 1.5em;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
+
+    .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    nav a {
+        color: white;
+        text-decoration: none;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+    }
+
+    nav a:hover {
+        text-decoration: underline;
+    }
+
+    .inbox-container {
+        position: relative;
+    }
+
+    .inbox-link {
+        position: relative;
+        display: flex;
+        align-items: center;
+        padding: 8px;
+        border-radius: 50%;
+        transition: all 0.3s ease;
+    }
+
+    .inbox-link:hover {
+        background: rgba(255,255,255,0.2);
+        text-decoration: none;
+    }
+
+    .inbox-icon {
+        font-size: 1.5rem;
+    }
+
+    .notification-badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: #e74c3c;
+        color: white;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 20px;
+    }
+
+    .notification-badge.hidden {
+        display: none;
+    }
+
+    .outline-icon {
+        font-size: 1.5rem;
+        font-weight: 300;
+        padding: 8px;
+        border-radius: 4px;
+        transition: all 0.3s ease;
+    }
+
+    .outline-icon:hover {
+        background: rgba(255,255,255,0.2);
+        text-decoration: none;
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    /* Hamburger */
+    .hamburger {
+        display: flex;
+        flex-direction: column;
+        cursor: pointer;
+        gap: 5px;
+    }
+    .hamburger div {
+        width: 25px;
+        height: 3px;
+        background-color: white;
+        transition: all 0.3s ease;
+    }
+
+    .container {
+        display: flex;
+    }
+
+    aside.sidebar {
+        width: 260px;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fff9 30%, #e8f8f5 100%);
+        padding: 1.5rem;
+        box-shadow: 4px 0 20px rgba(39, 174, 96, 0.1);
+        height: calc(100vh - 70px);
+        position: fixed;
+        top: 70px;
+        left: 0;
+        z-index: 999;
+        transition: all 0.3s ease;
+        border-right: 3px solid #27ae60;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        transform: translateX(-100%);
+    }
+
+    aside.sidebar.active {
+        transform: translateX(0);
+    }
+
+    .sidebar-header {
+        text-align: center;
+        padding: 1rem 0 2rem 0;
+        border-bottom: 2px solid rgba(39, 174, 96, 0.2);
+        margin-bottom: 1.5rem;
+    }
+
+    .sidebar-title {
+        color: #27ae60;
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin: 0;
+        text-shadow: 0 2px 4px rgba(39, 174, 96, 0.1);
+        letter-spacing: -0.02em;
+    }
+
+    .nav-item {
+        margin-bottom: 0.5rem;
+    }
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.875rem 1rem;
+        border-radius: 12px;
+        background: rgba(39, 174, 96, 0.1);
+        color: #2c3e50;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(39, 174, 96, 0.2);
+        letter-spacing: -0.01em;
+    }
+
+    .nav-link:hover {
+        background: rgba(39, 174, 96, 0.2);
+        transform: translateX(8px);
+        box-shadow: 0 4px 15px rgba(39, 174, 96, 0.2);
+        color: #27ae60;
+    }
+
+    .nav-link.active {
+        background: rgba(39, 174, 96, 0.25);
+        box-shadow: 0 4px 15px rgba(39, 174, 96, 0.2);
+        color: #27ae60;
+    }
+
+    .nav-icon {
+        font-size: 1.1rem;
+        width: 20px;
+        text-align: center;
+    }
+
+    .dropdown-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.875rem 1rem;
+        border-radius: 12px;
+        background: rgba(39, 174, 96, 0.15);
+        color: #2c3e50;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(39, 174, 96, 0.3);
+        cursor: pointer;
+        width: 100%;
+        text-align: left;
+        letter-spacing: -0.01em;
+    }
+
+    .dropdown-toggle:hover {
+        background: rgba(39, 174, 96, 0.25);
+        transform: translateX(4px);
+        color: #27ae60;
+    }
+
+    .dropdown-arrow {
+        transition: transform 0.3s ease;
+        font-size: 0.8rem;
+    }
+
+    .dropdown-toggle.active .dropdown-arrow {
+        transform: rotate(180deg);
+    }
+
+    .dropdown-menu {
+        max-height: 0;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        margin-top: 0.5rem;
+        padding-left: 1rem;
+    }
+
+    .dropdown-menu.active {
+        max-height: 300px;
+    }
+
+    .dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.25rem;
+        border-radius: 8px;
+        background: rgba(39, 174, 96, 0.08);
+        color: #5a6c7d;
+        text-decoration: none;
+        font-weight: 400;
+        font-size: 0.85rem;
+        transition: all 0.2s ease;
+        border-left: 3px solid transparent;
+        letter-spacing: -0.01em;
+    }
+
+    .dropdown-item:hover {
+        background: rgba(39, 174, 96, 0.15);
+        border-left-color: #27ae60;
+        transform: translateX(4px);
+        color: #27ae60;
+    }
+
+    main.content {
+        flex: 1;
+        padding: 20px;
+        margin-top: 70px;
+        margin-left: 0;
+        min-height: calc(100vh - 70px);
+        opacity: 0;
+        animation: fadeInContent 0.4s ease-out forwards;
+    }
+
+    @keyframes fadeInContent {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    footer {
+        text-align: center;
+        padding: 15px 0;
+        background-color: #f1f1f1;
+        margin-top: 20px;
+        font-size: 0.9em;
+        color: #555;
+    }
+
+    /* Flash Messages */
+    .flash-message {
+        margin-bottom: 15px;
+        padding: 10px 15px;
+        border-radius: 6px;
+        color: white;
+        font-weight: 500;
+    }
+    
+    .flash-success {
+        background-color: #2ecc71;
+    }
+    
+    .flash-danger {
+        background-color: #e74c3c;
+    }
+    
+    .flash-default {
+        background-color: #3498db;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+    }
+
+    /* Modern Modal Styles */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .modal-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .modal {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        max-width: 500px;
+        width: 90%;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        transform: scale(0.8);
+        transition: all 0.3s ease;
+    }
+
+    .modal-overlay.active .modal {
+        transform: scale(1);
+    }
+
+    .modal-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .modal-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    .modal-icon.success { background: #27ae60; }
+    .modal-icon.error { background: #e74c3c; }
+    .modal-icon.warning { background: #f39c12; }
+    .modal-icon.info { background: #3498db; }
+
+    .modal-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0;
+        letter-spacing: -0.02em;
+    }
+
+    .modal-body {
+        margin-bottom: 2rem;
+        color: #475569;
+        line-height: 1.6;
+        letter-spacing: -0.01em;
+    }
+
+    .modal-input {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        font-size: 1rem;
+        margin-top: 1rem;
+        transition: border-color 0.3s ease;
+    }
+
+    .modal-input:focus {
+        outline: none;
+        border-color: #27ae60;
+        box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.1);
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+    }
+
+    .modal-btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+    }
+
+    .modal-btn-primary {
+        background: linear-gradient(135deg, #27ae60, #2ecc71);
+        color: white;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+    }
+
+    .modal-btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 15px rgba(39, 174, 96, 0.4);
+    }
+
+    .modal-btn-secondary {
+        background: #f8f9fa;
+        color: #6c757d;
+        border: 2px solid #e9ecef;
+    }
+
+    .modal-btn-secondary:hover {
+        background: #e9ecef;
+        color: #495057;
+    }
+
+    .modal-btn-danger {
+        background: linear-gradient(135deg, #e74c3c, #c0392b);
+        color: white;
+    }
+
+    .modal-btn-danger:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+    }
+
+    /* Mobile Styles */
+    @media screen and (max-width: 768px) {
+        aside.sidebar {
+            top: 70px;
+            height: calc(100vh - 70px);
+            transform: translateX(-100%);
+        }
+
+        aside.sidebar.active {
+            transform: translateX(0);
+        }
+
+
+
+        .container {
+            flex-direction: column;
+        }
+    }
+</style>
+</head>
+<body>
+<header>
+    <div class="header-left">
+        {% if current_user.is_authenticated %}
+        <div class="hamburger" onclick="toggleSidebar()">
+            <div></div>
+            <div></div>
+            <div></div>
+        </div>
+        {% endif %}
+        <h1>Joraja</h1>
+    </div>
+    <nav>
+        {% if current_user.is_authenticated %}
+            <div class="nav-links">
+                <a href="{{ url_for('dashboard') }}" title="Dashboard" class="outline-icon" style="font-size: 1.7rem;"><i class="fas fa-home"></i></a>
+                <a href="{{ url_for('view_profile') }}" title="Profile" class="outline-icon"><i class="fas fa-user"></i></a>
+                <div class="inbox-container">
+                    <a href="{{ url_for('chats') }}" class="inbox-link outline-icon" title="Chats">
+                        <span class="inbox-icon"><i class="fas fa-comments"></i></span>
+                        <span class="notification-badge" id="chatNotificationBadge">0</span>
+                    </a>
+                </div>
+                <div class="inbox-container">
+                    <a href="{{ url_for('inbox') }}" class="inbox-link outline-icon" title="Notifications">
+                        <span class="inbox-icon"><i class="fas fa-bell"></i></span>
+                        <span class="notification-badge" id="notificationBadge">0</span>
+                    </a>
+                </div>
+                <a href="{{ url_for('logout') }}" title="Logout" class="outline-icon"><i class="fas fa-sign-out-alt"></i></a>
+            </div>
+        {% else %}
+            <a href="{{ url_for('login') }}">Login</a>
+            <a href="{{ url_for('register') }}">Register</a>
+        {% endif %}
+    </nav>
+</header>
+
+<div class="container">
+    {% if current_user.is_authenticated %}
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3 class="sidebar-title"><i class="fas fa-compass"></i> Navigation</h3>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <div class="nav-item">
+                <a href="{{ url_for('dashboard') }}" class="nav-link">
+                    <span class="nav-icon"><i class="fas fa-home"></i></span>
+                    <span>Dashboard</span>
+                </a>
+            </div>
+            
+            <div class="nav-item">
+                <a href="{{ url_for('post_job') }}" class="nav-link">
+                    <span class="nav-icon"><i class="fas fa-plus"></i></span>
+                    <span>Post Job</span>
+                </a>
+            </div>
+            
+            <div class="nav-item">
+                <a href="{{ url_for('hire_cleaner') }}" class="nav-link">
+                    <span class="nav-icon"><i class="fas fa-user-tie"></i></span>
+                    <span>Hire a Cleaner!</span>
+                </a>
+            </div>
+            
+            <div class="nav-item">
+                <a href="{{ url_for('my_jobs') }}" class="nav-link">
+                    <span class="nav-icon"><i class="fas fa-briefcase"></i></span>
+                    <span>My Jobs</span>
+                </a>
+            </div>
+
+            {% if current_user.role != 'admin' %}
+                {% if current_user.role == 'cleaner' %}
+                <div class="nav-item">
+                    <a href="{{ url_for('cleaner_tasks') }}" class="nav-link">
+                        <span class="nav-icon"><i class="fas fa-tasks"></i></span>
+                        <span>Cleaner Tasks</span>
+                    </a>
+                </div>
+                {% else %}
+                <div class="nav-item">
+                    <a href="{{ url_for('become_cleaner') }}" class="nav-link">
+                        <span class="nav-icon"><i class="fas fa-star"></i></span>
+                        <span>Become a Cleaner!</span>
+                    </a>
+                </div>
+                {% endif %}
+            {% endif %}
+
+            {% if current_user.role == 'admin' %}
+            <div class="nav-item">
+                <button class="dropdown-toggle" onclick="toggleAdminDropdown()">
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <span class="nav-icon"><i class="fas fa-cog"></i></span>
+                        <span>Admin Panel</span>
+                    </div>
+                    <span class="dropdown-arrow">▼</span>
+                </button>
+                <div class="dropdown-menu" id="adminDropdown">
+                    <a href="{{ url_for('registered_accounts') }}" class="dropdown-item">
+                        <span><i class="fas fa-users"></i></span>
+                        <span>Registered Accounts</span>
+                    </a>
+                    <a href="{{ url_for('blacklisted_accounts') }}" class="dropdown-item">
+                        <span><i class="fas fa-ban"></i></span>
+                        <span>Blacklisted Accounts</span>
+                    </a>
+                    <a href="{{ url_for('admin_cleaner_applications') }}" class="dropdown-item">
+                        <span><i class="fas fa-clipboard-list"></i></span>
+                        <span>Cleaner Applications</span>
+                    </a>
+                    <a href="{{ url_for('deleted_accounts') }}" class="dropdown-item">
+                        <span><i class="fas fa-trash"></i></span>
+                        <span>Deleted Accounts</span>
+                    </a>
+                    <a href="{{ url_for('admin_reports') }}" class="dropdown-item">
+                        <span><i class="fas fa-exclamation-triangle"></i></span>
+                        <span>Cleaner Reports</span>
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Bottom section buttons -->
+            <div style="margin-top: auto; padding-top: 2rem; border-top: 2px solid rgba(39, 174, 96, 0.2);">
+                <div class="nav-item">
+                    <a href="{{ url_for('inbox') }}" class="nav-link">
+                        <span class="nav-icon"><i class="fas fa-bell"></i></span>
+                        <span>Notifications</span>
+                    </a>
+                </div>
+                
+                <div class="nav-item">
+                    <a href="{{ url_for('view_profile') }}" class="nav-link">
+                        <span class="nav-icon"><i class="fas fa-user"></i></span>
+                        <span>View Profile</span>
+                    </a>
+                </div>
+                
+                <div class="nav-item">
+                    <a href="{{ url_for('logout') }}" class="nav-link" style="background: rgba(231, 76, 60, 0.1); border-color: rgba(231, 76, 60, 0.2);">
+                        <span class="nav-icon"><i class="fas fa-sign-out-alt"></i></span>
+                        <span>Log Out</span>
+                    </a>
+                </div>
+                
+                <div class="nav-item" style="margin-top: 1rem;">
+                    <a href="#" onclick="showTermsModal(); return false;" class="nav-link" style="background: rgba(52, 152, 219, 0.1); border-color: rgba(52, 152, 219, 0.2); font-size: 0.85rem;">
+                        <span class="nav-icon"><i class="fas fa-file-contract"></i></span>
+                        <span>Terms & Conditions</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </aside>
+    {% endif %}
+
+    <main class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="flash-message flash-{{ 'success' if category == 'success' else 'danger' if category == 'danger' else 'default' }}">
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+<footer>
+    &copy; {{ current_year or "2025" }} Joraja. All rights reserved.
+</footer>
+
+<script>
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        sidebar.classList.toggle('active');
+    }
+
+    function toggleAdminDropdown() {
+        const dropdown = document.getElementById('adminDropdown');
+        const toggle = document.querySelector('.dropdown-toggle');
+        
+        dropdown.classList.toggle('active');
+        toggle.classList.toggle('active');
+    }
+
+    // Update notification count
+    function updateNotificationCount() {
+        fetch('/get_notification_count')
+            .then(response => response.json())
+            .then(data => {
+                const badge = document.getElementById('notificationBadge');
+                if (badge) {
+                    badge.textContent = data.count;
+                    if (data.count > 0) {
+                        badge.classList.remove('hidden');
+                    } else {
+                        badge.classList.add('hidden');
+                    }
+                }
+            })
+            .catch(error => console.error('Error updating notification count:', error));
+    }
+
+    // Update chat notification count
+    function updateChatNotificationCount() {
+        fetch('/get_chat_notification_count')
+            .then(response => response.json())
+            .then(data => {
+                const badge = document.getElementById('chatNotificationBadge');
+                if (badge) {
+                    badge.textContent = data.count;
+                    if (data.is_warning) {
+                        badge.classList.remove('hidden');
+                        badge.style.background = '#dc3545';
+                        badge.style.animation = 'pulse 1s infinite';
+                    } else if (data.count > 0) {
+                        badge.classList.remove('hidden');
+                        badge.style.background = '#e74c3c';
+                        badge.style.animation = 'none';
+                    } else {
+                        badge.classList.add('hidden');
+                        badge.style.animation = 'none';
+                    }
+                }
+            })
+            .catch(error => console.error('Error updating chat notification count:', error));
+    }
+
+    // Update count on page load and periodically
+    document.addEventListener('DOMContentLoaded', function() {
+        updateNotificationCount();
+        updateChatNotificationCount();
+        setInterval(updateNotificationCount, 30000);
+        setInterval(updateChatNotificationCount, 30000);
+    });
+
+    // Hide sidebar when clicking outside
+    document.addEventListener('click', function(event) {
+        const sidebar = document.getElementById('sidebar');
+        const hamburger = document.querySelector('.hamburger');
+        
+        if (sidebar && hamburger) {
+            const isClickInsideSidebar = sidebar.contains(event.target);
+            const isClickOnHamburger = hamburger.contains(event.target);
+            
+            if (!isClickInsideSidebar && !isClickOnHamburger && sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active');
+            }
+        }
+    });
+
+    // Smooth page transitions on navigation
+    document.addEventListener('click', function(event) {
+        const link = event.target.closest('a');
+        if (link && link.href && !link.target && !link.download && 
+            link.href.indexOf(window.location.origin) === 0 && 
+            !link.href.includes('#') && !link.onclick) {
+            
+            event.preventDefault();
+            const content = document.querySelector('main.content');
+            
+            if (content) {
+                content.style.opacity = '0';
+                content.style.transform = 'translateY(-20px)';
+                content.style.transition = 'all 0.4s ease-out';
+                
+                setTimeout(() => {
+                    window.location.href = link.href;
+                }, 200);
+            } else {
+                window.location.href = link.href;
+            }
+        }
+    });
+</script>
+<!-- Modern Modal HTML -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-icon" id="modalIcon">
+                <i id="modalIconSymbol"></i>
+            </div>
+            <h3 class="modal-title" id="modalTitle"></h3>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-actions" id="modalActions"></div>
+    </div>
+</div>
+
+<script>
+// Modern Modal System
+class ModernModal {
+    constructor() {
+        this.overlay = document.getElementById('modalOverlay');
+        this.icon = document.getElementById('modalIcon');
+        this.iconSymbol = document.getElementById('modalIconSymbol');
+        this.title = document.getElementById('modalTitle');
+        this.body = document.getElementById('modalBody');
+        this.actions = document.getElementById('modalActions');
+        this.currentResolve = null;
+        
+        this.overlay.addEventListener('click', (e) => {
+            if (e.target === this.overlay) this.close();
+        });
+    }
+    
+    show(options) {
+        return new Promise((resolve) => {
+            this.currentResolve = resolve;
+            
+            // Set icon
+            this.icon.className = `modal-icon ${options.type || 'info'}`;
+            this.iconSymbol.className = this.getIconClass(options.type);
+            
+            // Set content
+            this.title.textContent = options.title || 'Notification';
+            this.body.innerHTML = options.message || '';
+            
+            // Add input if needed
+            if (options.input) {
+                this.body.innerHTML += `<input type="text" class="modal-input" id="modalInput" placeholder="${options.placeholder || ''}" value="${options.defaultValue || ''}">`;
+            }
+            
+            // Set actions
+            this.actions.innerHTML = '';
+            if (options.buttons) {
+                options.buttons.forEach(btn => {
+                    const button = document.createElement('button');
+                    button.className = `modal-btn modal-btn-${btn.type || 'secondary'}`;
+                    button.textContent = btn.text;
+                    button.onclick = () => this.handleAction(btn.value, options.input);
+                    this.actions.appendChild(button);
+                });
+            }
+            
+            // Show modal
+            this.overlay.classList.add('active');
+            
+            // Focus input if exists
+            setTimeout(() => {
+                const input = document.getElementById('modalInput');
+                if (input) input.focus();
+            }, 100);
+        });
+    }
+    
+    getIconClass(type) {
+        const icons = {
+            success: 'fas fa-check',
+            error: 'fas fa-times',
+            warning: 'fas fa-exclamation-triangle',
+            info: 'fas fa-info'
+        };
+        return icons[type] || icons.info;
+    }
+    
+    handleAction(value, hasInput) {
+        let result = value;
+        if (hasInput && value !== false) {
+            const input = document.getElementById('modalInput');
+            result = { action: value, input: input ? input.value : '' };
+        }
+        this.close();
+        if (this.currentResolve) this.currentResolve(result);
+    }
+    
+    close() {
+        this.overlay.classList.remove('active');
+        if (this.currentResolve) {
+            this.currentResolve(false);
+            this.currentResolve = null;
+        }
+    }
+}
+
+// Initialize modal
+const modal = new ModernModal();
+
+// Modern replacements for alert, confirm, prompt
+window.modernAlert = (message, title = 'Notification', type = 'info') => {
+    return modal.show({
+        title,
+        message,
+        type,
+        buttons: [{ text: 'OK', type: 'primary', value: true }]
+    });
+};
+
+window.modernConfirm = (message, title = 'Confirm Action', type = 'warning') => {
+    return modal.show({
+        title,
+        message,
+        type,
+        buttons: [
+            { text: 'Cancel', type: 'secondary', value: false },
+            { text: 'Confirm', type: 'primary', value: true }
+        ]
+    });
+};
+
+window.modernPrompt = (message, title = 'Input Required', placeholder = '', defaultValue = '') => {
+    return modal.show({
+        title,
+        message,
+        type: 'info',
+        input: true,
+        placeholder,
+        defaultValue,
+        buttons: [
+            { text: 'Cancel', type: 'secondary', value: false },
+            { text: 'OK', type: 'primary', value: true }
+        ]
+    });
+};
+
+// Terms & Conditions Modal
+function showTermsModal() {
+    fetch('{{ url_for("terms") }}')
+        .then(response => response.text())
+        .then(html => {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const content = doc.querySelector('.terms-content');
+            
+            const termsOverlay = document.createElement('div');
+            termsOverlay.className = 'modal-overlay active';
+            termsOverlay.innerHTML = `
+                <div class="modal" style="max-width: 900px; max-height: 90vh; overflow-y: auto;">
+                    <div class="modal-header">
+                        <div class="modal-icon info">
+                            <i class="fas fa-file-contract"></i>
+                        </div>
+                        <h3 class="modal-title">Terms & Conditions</h3>
+                    </div>
+                    <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                        ${content ? content.innerHTML : 'Loading...'}
+                    </div>
+                    <div class="modal-actions">
+                        <button class="modal-btn modal-btn-primary" onclick="this.closest('.modal-overlay').remove()">Close</button>
+                    </div>
+                </div>
+            `;
+            
+            termsOverlay.addEventListener('click', (e) => {
+                if (e.target === termsOverlay) termsOverlay.remove();
+            });
+            
+            document.body.appendChild(termsOverlay);
+        });
+}
+</script>
+
+</body>
+</html>

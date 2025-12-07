@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="padding: 20px;">
+    <h2 style="margin-bottom:25px;">Registered Accounts</h2>
+
+    <div style="display:flex; flex-wrap:wrap; gap:20px;">
+        {% for user in users %}
+        <div style="background-color:#fff; border-radius:12px; padding:20px; box-shadow:0 2px 6px rgba(0,0,0,0.1); width:250px; flex:1 1 250px; position:relative;">
+            
+            <!-- Profile Photo -->
+            <img src="{{ url_for('static', filename='uploads/' ~ (user.profile_photo if user.profile_photo else 'default_user.jpg')) }}" 
+                 alt="Profile Photo" 
+                 style="width:100%; height:150px; object-fit:cover; border-radius:8px; margin-bottom:15px;">
+
+            <!-- User Info -->
+            <h4>{{ user.full_name }}</h4>
+            <p><strong>Email:</strong> {{ user.email }}</p>
+            <p><strong>Role:</strong> {{ user.role }}</p>
+
+            <!-- Admin Actions -->
+            {% if current_user.role == 'admin' %}
+            <form action="{{ url_for('delete_user', user_id=user.id) }}" method="POST" 
+                  onsubmit="return confirm('Are you sure you want to delete {{ user.full_name }}?');">
+                <button type="submit" 
+                        style="background-color:#e74c3c; color:white; padding:8px 12px; border:none; border-radius:8px; margin-top:10px; cursor:pointer;">
+                    Delete
+                </button>
+            </form>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    @media screen and (max-width:768px){
+        div[style*="display:flex; flex-wrap:wrap;"] {
+            flex-direction: column;
+            gap:15px;
+        }
+    }
+
+    /* Smooth hover effect */
+    div[style*="flex:1 1 250px;"] {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    div[style*="flex:1 1 250px;"]:hover {
+        transform: translateY(-5px);
+        box-shadow:0 4px 12px rgba(0,0,0,0.15);
+    }
+</style>
+{% endblock %}

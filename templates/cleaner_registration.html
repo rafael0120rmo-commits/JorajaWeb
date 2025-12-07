@@ -1,0 +1,440 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="cleaner-container">
+    {% if current_user.cleaner_status == 'pending' %}
+        <div class="waiting-card">
+            <div class="waiting-icon"><i class="fas fa-clock"></i></div>
+            <h2>Registration Pending</h2>
+            <p>Your Registration has been sent and is currently pending approval or rejection. Please wait. Our staff will process your request within 24 hours.</p>
+            <div class="status-badge pending"><i class="fas fa-hourglass-half"></i> Pending Review</div>
+        </div>
+    {% else %}
+    <div class="registration-header">
+        <h2><i class="fas fa-broom"></i> Become a Professional Cleaner</h2>
+        <p>Join our network of verified cleaning professionals and start earning today!</p>
+    </div>
+    
+    <form method="POST" action="{{ url_for('submit_cleaner_application') }}" enctype="multipart/form-data" class="cleaner-form">
+        <!-- Personal Info -->
+        <div class="form-card">
+            <h3 class="card-title"><i class="fas fa-user"></i> Personal Information</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="full_name" value="{{ current_user.full_name }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" name="age" value="{{ current_user.age }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Date of Birth</label>
+                    <input type="date" name="date_of_birth" value="{{ current_user.date_of_birth.strftime('%Y-%m-%d') }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select name="gender" required>
+                        <option value="" disabled {% if not current_user.gender %}selected{% endif %}>Select Gender</option>
+                        <option {% if current_user.gender=='Male' %}selected{% endif %}>Male</option>
+                        <option {% if current_user.gender=='Female' %}selected{% endif %}>Female</option>
+                        <option {% if current_user.gender=='Other' %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Contact Number</label>
+                    <input type="text" name="contact_number" value="{{ current_user.contact_number }}" required>
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Home Address</label>
+                    <input type="text" name="home_address" value="{{ current_user.home_address }}" required>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Valid ID -->
+        <div class="form-card">
+            <h3 class="card-title"><i class="fas fa-id-card"></i> Valid Identification</h3>
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label>Valid ID Type</label>
+                    <select name="legal_id_type" required>
+                        <option value="" disabled {% if not current_user.legal_id_type %}selected{% endif %}>Select ID Type</option>
+                        {% for id_type in ['SSS UMID','Passport','Birth Certificate','eGove/PhilSys ID','National ID','School/College ID','Brgy. ID'] %}
+                            <option {% if current_user.legal_id_type == id_type %}selected{% endif %}>{{ id_type }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group full-width">
+                    <label>Upload ID</label>
+                    <input type="file" name="legal_id_file" {% if not current_user.legal_id_file %}required{% endif %}>
+                    {% if current_user.legal_id_file %}
+                        <small>Current: {{ current_user.legal_id_file }}</small>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Resume Section -->
+        <div class="form-card">
+            <h3 class="card-title"><i class="fas fa-file-upload"></i> Resume Upload</h3>
+            <div class="form-group full-width">
+                <label>Upload Resume File</label>
+                <input type="file" name="resume_file">
+                {% if current_user.resume_file %}
+                    <small>Current: {{ current_user.resume_file }}</small>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="submit-container">
+            <button type="submit" class="submit-btn">
+                <span><i class="fas fa-paper-plane"></i> Submit Application</span>
+            </button>
+        </div>
+    </form>
+    {% endif %}
+</div>
+
+<style>
+* {
+    font-family: 'Poppins', sans-serif;
+}
+
+.cleaner-container {
+    max-width: 1000px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.waiting-card {
+    background: white;
+    border-radius: 16px;
+    padding: 3rem;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+    border-left: 4px solid #f39c12;
+}
+
+.waiting-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.waiting-card h2 {
+    font-size: 2rem;
+    color: #2c3e50;
+    margin-bottom: 1rem;
+}
+
+.waiting-card p {
+    font-size: 1.1rem;
+    color: #6c757d;
+    margin-bottom: 2rem;
+    line-height: 1.6;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 0.8rem 1.5rem;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.status-badge.pending {
+    background: #fff3cd;
+    color: #856404;
+    border: 2px solid #ffeaa7;
+}
+
+.registration-header {
+    text-align: center;
+    margin: -20px -20px 2rem -20px;
+    padding: 3rem 2rem;
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    color: white;
+    box-shadow: 0 8px 32px rgba(52, 152, 219, 0.3);
+}
+
+.registration-header h2 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem 0;
+}
+
+.registration-header p {
+    font-size: 1.1rem;
+    margin: 0;
+    opacity: 0.9;
+}
+
+.cleaner-form {
+    display: grid;
+    gap: 2rem;
+}
+
+.form-card {
+    background: white;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border-left: 4px solid #3498db;
+}
+
+.card-title {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin: 0 0 1.5rem 0;
+    color: #2c3e50;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-group label {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #2c3e50;
+    font-size: 0.95rem;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    padding: 1rem;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    font-size: 1rem;
+    outline: none;
+    transition: all 0.3s ease;
+    background: #f8f9fa;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #3498db;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.form-group textarea {
+    min-height: 100px;
+    resize: vertical;
+    font-family: inherit;
+}
+
+.form-group small {
+    margin-top: 0.5rem;
+    color: #6c757d;
+    font-size: 0.85rem;
+}
+
+.resume-note {
+    color: #6c757d;
+    margin-bottom: 1.5rem;
+    font-style: italic;
+}
+
+.radio-group {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.radio-group label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.radio-group input[type="radio"] {
+    width: auto;
+    margin: 0;
+}
+
+.resume-upload,
+.manual-resume {
+    margin-top: 1rem;
+}
+
+.experience-section,
+.education-section {
+    margin-top: 2rem;
+}
+
+.experience-section h4,
+.education-section h4 {
+    font-size: 1.2rem;
+    color: #2c3e50;
+    margin-bottom: 1rem;
+}
+
+.experience-item,
+.education-item {
+    margin-bottom: 1rem;
+}
+
+.experience-item input,
+.education-item input {
+    width: 100%;
+}
+
+.required {
+    color: #e74c3c;
+    font-weight: 700;
+}
+
+.section-note {
+    color: #6c757d;
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+    font-style: italic;
+}
+
+.experience-container,
+.education-container {
+    margin-bottom: 1rem;
+}
+
+.experience-item,
+.education-item {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    align-items: center;
+}
+
+.experience-item input,
+.education-item input {
+    flex: 1;
+}
+
+.remove-btn {
+    background: #e74c3c;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.remove-btn:hover {
+    background: #c0392b;
+    transform: scale(1.1);
+}
+
+.add-btn {
+    background: #27ae60;
+    color: white;
+    padding: 0.8rem 1.5rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    width: 100%;
+}
+
+.add-btn:hover {
+    background: #2ecc71;
+    transform: translateY(-1px);
+}
+
+.submit-container {
+    text-align: center;
+    margin-top: 2rem;
+}
+
+.submit-btn {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: white;
+    padding: 1.2rem 3rem;
+    border: none;
+    border-radius: 25px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 24px rgba(52, 152, 219, 0.3);
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(52, 152, 219, 0.4);
+}
+
+.submit-btn span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+
+
+@media (max-width: 768px) {
+    .cleaner-container {
+        margin: 1rem;
+        padding: 0;
+    }
+    
+    .registration-header {
+        padding: 1.5rem;
+    }
+    
+    .registration-header h2 {
+        font-size: 2rem;
+    }
+    
+    .form-card {
+        padding: 1.5rem;
+    }
+    
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .radio-group {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .experience-item,
+    .education-item {
+        margin-bottom: 1rem;
+    }
+}
+</style>
+
+
+
+
+{% endblock %}
+

@@ -1,0 +1,358 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="edit-job-container">
+    <div class="job-header">
+        <h2>✏️ Edit Job</h2>
+        <p>Update your cleaning job posting details</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('edit_job', job_id=job.id) }}" class="job-form">
+        <div class="form-card">
+            <h3 class="card-title">🎯 Job Details</h3>
+            <div class="form-group">
+                <label for="title">Job Title <span class="required">Required</span></label>
+                <input type="text" name="title" id="title" placeholder="e.g., House Deep Cleaning, Office Maintenance" value="{{ job.title }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Job Description <span class="required">Required</span></label>
+                <textarea name="description" id="description" placeholder="Describe the cleaning tasks, requirements, and any special instructions..." required>{{ job.description }}</textarea>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <h3 class="card-title">📍 Location Details</h3>
+            <input type="hidden" name="province" value="Laguna">
+            <div class="location-grid">
+                <div class="form-group">
+                    <label for="municipality">Municipality <span class="required">Required</span></label>
+                    <select name="municipality" id="municipality" required>
+                        <option value="">Select Municipality</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="barangay">Barangay <span class="required">Required</span></label>
+                    <select name="barangay" id="barangay" required>
+                        <option value="">Select Barangay</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <h3 class="card-title">🏠 Address Details</h3>
+            <div class="address-grid">
+                <div class="form-group">
+                    <label for="house_number">House/Unit Number <span class="required">Required</span></label>
+                    <input type="text" name="house_number" id="house_number" placeholder="e.g., 123, Unit 4B" value="{{ job.house_number }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="street">Street <span class="required">Required</span></label>
+                    <input type="text" name="street" id="street" placeholder="e.g., Rizal Street" value="{{ job.street }}" required>
+                </div>
+                <div class="form-group full-width">
+                    <label for="subdivision">Subdivision/Village (Optional)</label>
+                    <input type="text" name="subdivision" id="subdivision" placeholder="e.g., Green Valley Subdivision" value="{{ job.subdivision or '' }}">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <h3 class="card-title">💼 Job Information</h3>
+            <div class="job-info-grid">
+                <div class="form-group">
+                    <label for="contact_person">Contact Person (Optional)</label>
+                    <input type="text" name="contact_person" id="contact_person" placeholder="Name of contact person" value="{{ job.contact_person or '' }}">
+                    <small class="note">Leave empty if you'll be the contact person</small>
+                </div>
+                <div class="form-group">
+                    <label for="salary_per_hour">Hourly Rate (₱) <span class="required">Required</span></label>
+                    <input type="number" name="salary_per_hour" id="salary_per_hour" placeholder="200" min="100" value="{{ job.salary_per_hour }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="payment_method">Payment Method <span class="required">Required</span></label>
+                    <select name="payment_method" id="payment_method" required>
+                        <option value="">Select Payment Method</option>
+                        <option value="Cash" {% if job.payment_method == 'Cash' %}selected{% endif %}>Cash</option>
+                        <option value="GCash" {% if job.payment_method == 'GCash' %}selected{% endif %}>GCash</option>
+                        <option value="Bank Transfer" {% if job.payment_method == 'Bank Transfer' %}selected{% endif %}>Bank Transfer</option>
+                        <option value="PayMaya" {% if job.payment_method == 'PayMaya' %}selected{% endif %}>PayMaya</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submitBtn">
+            <span>💾 Update Job</span>
+        </button>
+    </form>
+</div>
+
+<style>
+* {
+    font-family: 'Poppins', sans-serif;
+}
+
+.edit-job-container {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 0;
+}
+
+.job-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding: 2rem;
+    background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+    color: white;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(243, 156, 18, 0.3);
+}
+
+.job-header h2 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem 0;
+}
+
+.job-header p {
+    font-size: 1.1rem;
+    margin: 0;
+    opacity: 0.9;
+}
+
+.job-form {
+    display: grid;
+    gap: 2rem;
+}
+
+.form-card {
+    background: white;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border-left: 4px solid #f39c12;
+}
+
+.card-title {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin: 0 0 1.5rem 0;
+    color: #2c3e50;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #2c3e50;
+    font-size: 0.95rem;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    padding: 1rem;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    font-size: 1rem;
+    outline: none;
+    transition: all 0.3s ease;
+    background: #f8f9fa;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    border-color: #f39c12;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.1);
+}
+
+.form-group textarea {
+    min-height: 120px;
+    resize: vertical;
+    font-family: inherit;
+}
+
+.location-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.address-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.job-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.note {
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-top: 0.5rem;
+    font-style: italic;
+}
+
+.required {
+    color: #e74c3c;
+    font-size: 0.8rem;
+    font-weight: 500;
+    margin-left: 0.5rem;
+}
+
+.btn-submit {
+    background: linear-gradient(135deg, #f39c12, #e67e22);
+    color: white;
+    padding: 1.2rem 2rem;
+    border: none;
+    border-radius: 16px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 24px rgba(243, 156, 18, 0.3);
+    margin-top: 1rem;
+}
+
+.btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(243, 156, 18, 0.4);
+}
+
+.btn-submit span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+@media (max-width: 768px) {
+    .edit-job-container {
+        margin: 1rem;
+        max-width: none;
+    }
+    
+    .job-header {
+        padding: 1.5rem;
+    }
+    
+    .job-header h2 {
+        font-size: 2rem;
+    }
+    
+    .form-card {
+        padding: 1.5rem;
+    }
+    
+    .location-grid,
+    .address-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .job-info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+// Philippines API for Laguna municipalities and barangays
+const lagunaData = {
+    "Alaminos": ["Barangay I (Poblacion)", "Barangay II (Poblacion)", "Del Carmen", "Palma", "San Agustin", "San Andres", "San Benito", "San Gregorio", "San Ildefonso", "San Juan", "San Miguel", "San Roque", "Santa Rosa"],
+    "Bay": ["Bitin", "Calo", "Daniw", "Maitim", "Masaya", "Paciano Rizal", "Puypuy", "San Antonio", "San Isidro", "San Nicolas", "Santa Cruz", "Santo Domingo", "Tagumpay", "Tranca"],
+    "Biñan": ["Biñan", "Bungahan", "Canlalay", "Casile", "De La Paz", "Ganado", "Langkiwa", "Loma", "Malaban", "Malamig", "Mamplasan", "Platero", "Poblacion", "San Antonio", "San Francisco", "San Jose", "San Vicente", "Santo Domingo", "Santo Niño", "Santo Tomas", "Soro-soro", "Timbao", "Tubigan", "Zapote"],
+    "Cabuyao": ["Baclaran", "Banay-banay", "Banlic", "Bigaa", "Butong", "Casile", "Diezmo", "Gulod", "Mamatid", "Marinig", "Niugan", "Pittland", "Poblacion Uno", "Poblacion Dos", "Poblacion Tres", "Pulo", "Sala", "San Isidro"],
+    "Calamba": ["Bagong Kalsada", "Banadero", "Banlic", "Barandal", "Batino", "Bubuyan", "Bucal", "Bunggo", "Burol", "Camaligan", "Canlubang", "Halang", "Hornalan", "Kay-Anlog", "Laguna", "Lawa", "Lecheria", "Lingga", "Looc", "Mabato", "Majada-Labas", "Makiling", "Mapagong", "Masili", "Maunong", "Mayapa", "Milagrosa", "Paciano Rizal", "Palingon", "Palo-Alto", "Pansol", "Parian", "Poblacion", "Punta", "Puting Lupa", "Real", "Saimsim", "Sampiruhan", "San Cristobal", "San Jose", "San Juan", "Sirang Lupa", "Sucol", "Turbina", "Ulango", "Uwisan"],
+    "Calauan": ["Balayhangin", "Bangyas", "Dayap", "Hanggan", "Imok", "Lamot 1", "Lamot 2", "Limao", "Mabacan", "Masiit", "Paliparan", "Perez", "Poblacion", "Prinza", "San Isidro", "Santo Tomas"],
+    "Cavinti": ["Anglas", "Bangco", "Bukal", "Bulajo", "Cansuso", "Duhat", "Inao-Awan", "Kanluran", "Labayo", "Layasin", "Lumot", "Mahipon", "Paowin", "Poblacion", "Sisilmin", "Sumucab", "Tibatib", "Udia"],
+    "Famy": ["Asana (Poblacion)", "Bacong-Sigsigan", "Bagong Pag-Asa (Poblacion)", "Balitoc", "Banaba (Poblacion)", "Batuhan", "Bulihan", "Cuebang Bato", "Damayan (Poblacion)", "Kapatalan", "Liyang", "Magdalo (Poblacion)", "Maate", "Minayutan", "Salangbato", "Tunhac"],
+    "Kalayaan": ["Longos", "San Antonio", "San Juan (Poblacion)"],
+    "Liliw": ["Bagong Anyo (Poblacion)", "Bayate", "Bongkol", "Bubukal", "Cabuyew", "Calumpang", "Culoy", "Dagatan", "Daniw", "Dita", "Ibabang Palina", "Ibabang San Roque", "Ilayang Palina", "Ilayang San Roque", "Kanlurang Bukal", "Laguan", "Luquin", "Malabo-Kalantukan", "Masikap (Poblacion)", "Mojon", "Novaliches", "Oples", "Pag-Asa (Poblacion)", "Palayan", "Rizal (Poblacion)", "San Isidro", "Silangang Bukal", "Tuy-Baanan"],
+    "Los Baños": ["Anos", "Bagong Silang", "Bambang", "Batong Malake", "Bay", "Baybayin", "Bayog", "Lalakay", "Maahas", "Malinta", "Mayondon", "Putho-Tuntungin", "Tadlac", "Timugan"],
+    "Luisiana": ["De La Paz", "Ducuypan", "San Antonio", "San Diego", "San Isidro", "San Jose", "San Luis", "San Pablo", "San Pedro", "San Rafaél", "San Roque", "Santo Domingo", "Santo Tomás"],
+    "Lumban": ["Bagong Silang", "Balimbingan (Poblacion)", "Balubad", "Caliraya", "Concepcion", "Lewin", "Majayjay", "Maytalang I", "Maytalang II", "Primera Parang (Poblacion)", "Primera Pulo (Poblacion)", "Salac", "Santo Niño (Poblacion)", "Segunda Parang (Poblacion)", "Segunda Pulo (Poblacion)", "Wawa"],
+    "Mabitac": ["Amuyong", "Bayanihan (Poblacion)", "Libis ng Nayon (Poblacion)", "Lucong Butong", "Maitim", "Masaya na Daan (Poblacion)", "Nanguma", "Numero", "Paagahan", "Barangay I (Poblacion)", "Barangay II (Poblacion)", "Barangay III (Poblacion)", "San Antonio", "San Miguel"],
+    "Magdalena": ["Alipit", "Baanan", "Balanac", "Bucal", "Buenavista", "Bungkol", "Buo", "Burlungan", "Cigaras", "Halayhayin", "Ibabang Atingay", "Ibabang Butnong", "Ilayang Atingay", "Ilayang Butnong", "Julo", "Lumbang", "Malinao", "Maravilla", "Munting Kawayan", "Poblacion", "Sabang", "Salasad", "Tanawan", "Tipakan"],
+    "Majayjay": ["Amonoy", "Bakia", "Balanac", "Balayong", "Banilad", "Banti", "Bitaoy", "Botocan", "Bukal", "Burgos", "Coralao", "Gagalot", "Ibabang Banga", "Ibabang Bayucain", "Ilayang Banga", "Ilayang Bayucain", "May-It", "Munting Kawayan", "Olla", "Origuel (Poblacion)", "Panalaban", "Pangil", "Panglan", "Piit", "Poblacion Ibaba", "Poblacion Ilaya", "Suba", "Talortor", "Tanawan", "Taytay"],
+    "Nagcarlan": ["Abo", "Alibungbungan", "Alumbrado", "Balayong", "Balimbing", "Balinacon", "Bambang", "Banago", "Banca-banca", "Bangcuro", "Banilad", "Bayaquitos", "Buboy", "Buenavista", "Buhanginan", "Bukal", "Bulakin", "Calumpang", "Kanluran Kabubuhayan", "Labangan", "Lawaguin", "Maiit", "Malaya", "Malinao", "Manaol", "Maravilla", "Nagcalbang", "Oples", "Palayan", "Palina", "Poblacion I", "Poblacion II", "Poblacion III", "Sabang", "Silangan Kabubuhayan", "Silangan Namalagi", "Sirang Lupa", "Sulsuguin", "Talahib", "Talangan", "Taytay", "Tipacan", "Wakat", "Yukos"],
+    "Paete": ["Bagumbayan", "Bangkusay", "Ermita", "Ibaba del Sur", "Ilaya del Norte", "Ilaya del Sur", "Maytoong", "Poblacion"],
+    "Pagsanjan": ["Anibong", "Biñan", "Buboy", "Cabanbanan", "Calusiche", "Dingin", "Lambac", "Layugan", "Magdapio", "Maulawin", "Mendiola", "Pinagsanjan", "Poblacion Dos", "Poblacion Tres", "Poblacion Uno", "Sabang", "Sampaloc", "San Isidro"],
+    "Pakil": ["Baño", "Burgos", "Casa Real", "Casinsin", "Dorado", "Gonzales", "Kabulusan", "Matikiw", "Poblacion", "Saray", "Taft", "Tavera"],
+    "Pangil": ["Balian", "Dambo", "Galalan", "Isla (Poblacion)", "Mabato-Azufre", "Natividad (Poblacion)", "San Jose (Poblacion)", "Sulib (Poblacion)"],
+    "Pila": ["Aplaya", "Bagong Pook", "Concepcion", "Labuin", "Linga", "Masico", "Mojon", "Pinagbayanan", "Poblacion", "Relieve", "San Antonio", "Santa Clara Norte", "Santa Clara Sur"],
+    "Rizal": ["Antipolo", "Entablado", "Laguan", "Paule 1", "Paule 2", "Poblacion", "Pook", "Tala", "Talaga", "Tuy"],
+    "San Pablo": ["I-A (Sambat)", "I-B (City Proper)", "I-C (Bagong Bayan)", "II-A (Triangulo)", "II-B (Guadalupe)", "II-C (Unson)", "II-D (Bulante)", "II-E (San Anton)", "II-F (Villa Rey)", "III-A (Labak/De Roma)", "III-B (Hermanos Belen)", "III-C (Villongco)", "III-D (Villasis)", "III-E (Balagtas)", "III-F (Bagong Pook)", "IV-A (Mavenida)", "IV-B (Palakpakin)", "IV-C (Bautista)", "V-A (Santisimo Rosario)", "V-B (Riverside)", "V-C (Lumbangan)", "V-D (Malambing)", "VI-A (Malinaw)", "VI-B (Poblacion)", "VI-C (Bagong Buhay)", "VI-D (Lakandula)", "VI-E (Sampaguita Village)", "VII-A (Talahiban)", "VII-B (San Buenaventura)", "VII-C (San Gregorio)", "VII-D (San Jose)", "VII-E (San Ignacio)", "Atisan", "Bagong Pook", "Bahay ni Tuding", "Banago", "Banahaw", "Concepcion", "Del Remedio (Wawa)", "Dolores", "San Antonio 1 (Balanga)", "San Antonio 2 (Sapa)", "San Bartolome (Matang-ag)", "San Buenaventura (Palakpakin)", "San Crispin (Lumbang)", "San Cristobal", "San Diego (Tiim)", "San Francisco (Calihan)", "San Gabriel (Sulsuguin)", "San Gregorio", "San Ignacio", "San Isidro (Balagbag)", "San Joaquin", "San Jose (Malamig)", "San Juan", "San Lorenzo (Saluyan)", "San Lucas 1 (Malinaw)", "San Lucas 2", "San Marcos (Tikew)", "San Mateo", "San Miguel", "San Nicolas", "San Pedro", "San Rafael (Magampon)", "San Roque (Butucan)", "San Vicente", "Santa Ana", "Santa Catalina (Sandig)", "Santa Cruz (Putol)", "Santa Elena", "Santa Filomena", "Santa Isabel", "Santa Maria", "Santa Maria Magdalena (Boe)", "Santa Monica", "Santa Veronica (Bae)", "Santiago I (Bulaho)", "Santiago II", "Santisimo Rosario", "Santo Angel (Ilog)", "Santo Cristo", "Santo Niño (Arsum)"],
+    "San Pedro": ["Bagong Silang", "Calendola", "Chrysanthemum", "Cuyab", "Estrella", "G.S.I.S.", "Landayan", "Laram", "Maharlika", "Magsaysay", "Narra", "Nueva", "Pacita I", "Pacita II", "Poblacion", "Riverside", "Rosario", "Sampaguita Village", "San Antonio", "San Roque", "San Vicente", "Santo Niño", "United Bayanihan", "United Better Living"],
+    "Santa Cruz": ["Alipit", "Bagumbayan", "Bubukal", "Calios", "Duhat", "Gatid", "Jasaan", "Labuin", "Malinao", "Oogong", "Pagsawitan", "Palasan", "Patimbao", "Poblacion A", "Poblacion B", "Poblacion C", "Poblacion D", "Poblacion E", "San Jose", "San Juan", "San Pablo Norte", "San Pablo Sur", "Santisima Cruz", "Santo Angel Norte", "Santo Angel Sur"],
+    "Santa Maria": ["Adia", "Bagong Pook", "Bagumbayan", "Bubucal", "Cabooan", "Coralan", "Jose P. Rizal", "Jose P. Laurel", "Macasipac", "Masinao", "Parang ng Buho", "Poblacion Dos", "Poblacion Tres", "Poblacion Uno", "Talangka", "Tungkod"],
+    "Santa Rosa": ["Aplaya", "Balibago", "Caingin", "Dila", "Dita", "Don Jose", "Ibaba", "Kanluran", "Labas", "Macabling", "Malusak", "Market Area", "Pooc", "Pulong Santa Cruz", "Santo Domingo", "Sinalhan", "Tagapo"],
+    "Siniloan": ["Acevida", "Bagong Pag-Asa (Poblacion)", "Bagumbarangay (Poblacion)", "Buhay", "G. Redor (Poblacion)", "Gen. Luna", "Halayhayin", "Kapatalan", "Laguio", "Liyang", "Llavac", "Loob", "Lucban", "Macatad", "Magsaysay", "Mayatba", "Mendiola", "P. Burgos", "Pandeño", "Salubad", "Taft", "Wawa"],
+    "Victoria": ["Banca-banca", "Daniw", "Masapang", "Nanhaya (Poblacion)", "Pagalangan", "San Benito", "San Felix", "San Roque (Poblacion)"]
+};
+
+const municipalitySelect = document.getElementById('municipality');
+const barangaySelect = document.getElementById('barangay');
+const currentMunicipality = '{{ job.municipality }}';
+const currentBarangay = '{{ job.barangay }}';
+
+// Populate municipalities
+Object.keys(lagunaData).sort().forEach(municipality => {
+    const option = document.createElement('option');
+    option.value = municipality;
+    option.textContent = municipality;
+    if (municipality === currentMunicipality) {
+        option.selected = true;
+    }
+    municipalitySelect.appendChild(option);
+});
+
+// Populate barangays for current municipality
+if (currentMunicipality && lagunaData[currentMunicipality]) {
+    lagunaData[currentMunicipality].sort().forEach(barangay => {
+        const option = document.createElement('option');
+        option.value = barangay;
+        option.textContent = barangay;
+        if (barangay === currentBarangay) {
+            option.selected = true;
+        }
+        barangaySelect.appendChild(option);
+    });
+}
+
+// Handle municipality change
+municipalitySelect.addEventListener('change', function() {
+    const selectedMunicipality = this.value;
+    barangaySelect.innerHTML = '<option value="">Select Barangay</option>';
+    
+    if (selectedMunicipality && lagunaData[selectedMunicipality]) {
+        lagunaData[selectedMunicipality].sort().forEach(barangay => {
+            const option = document.createElement('option');
+            option.value = barangay;
+            option.textContent = barangay;
+            barangaySelect.appendChild(option);
+        });
+    }
+});
+</script>
+
+{% endblock %}
